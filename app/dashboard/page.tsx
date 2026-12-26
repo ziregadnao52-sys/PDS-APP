@@ -122,12 +122,12 @@ export default function Dashboard() {
 
           setTaskStatus(`Status: ${statusData.status}`)
 
-          if (statusData.status === 'SUCCEEDED' || statusData.status === 'COMPLETE') {
+          if (['SUCCEEDED', 'SUCCESS', 'COMPLETE', 'COMPLETED'].includes(String(statusData.status).toUpperCase())) {
             clearInterval(pollInterval)
             setVideoUrl(statusData.videoUrl)
             setTaskStatus('Video generation complete!')
             setIsGenerating(false)
-          } else if (statusData.status === 'FAILED') {
+          } else if (['FAILED', 'ERROR', 'CANCELED', 'CANCELLED'].includes(String(statusData.status).toUpperCase())) {
             clearInterval(pollInterval)
             setError(statusData.failure || 'Generation failed')
             setIsGenerating(false)
@@ -141,7 +141,7 @@ export default function Dashboard() {
       setTimeout(() =&gt; {
         clearInterval(pollInterval)
         if (isGenerating) {
-          setTaskStatus('Generation is taking longer than expected. Check Runway dashboard.')
+          setTaskStatus('Generation is taking longer than expected. Check your selected provider dashboard.')
           setIsGenerating(false)
         }
       }, 300000)
