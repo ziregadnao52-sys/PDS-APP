@@ -6,13 +6,7 @@ import Link from 'next/link'
 type Provider = { id: string; name: string; apiKey: string; model: string; endpoint: string; active: boolean }
 const STORAGE = 'storyforge-provider-vault-v1'
 const KEY_STORAGE = 'storyforge-provider-vault-key-v1'
-const defaults = [
-  { name: 'Runway', endpoint: 'https://api.dev.runwayml.com' },
-  { name: 'fal.ai', endpoint: 'https://fal.run' },
-  { name: 'Replicate', endpoint: 'https://api.replicate.com' },
-  { name: 'Luma', endpoint: 'https://api.lumalabs.ai' },
-  { name: 'Custom / OpenAI-compatible', endpoint: 'https://your-provider.example' },
-]
+const defaults = [{ name: 'OpenAI-compatible video API', endpoint: 'https://your-provider.example' }]
 
 async function getVaultKey() {
   let raw = sessionStorage.getItem(KEY_STORAGE)
@@ -45,7 +39,7 @@ async function decryptProviders(): Promise<Provider[]> {
 
 export default function VideoProvidersPage() {
   const [providers, setProviders] = useState<Provider[]>([])
-  const [name, setName] = useState('Runway')
+  const [name, setName] = useState('OpenAI-compatible video API')
   const [apiKey, setApiKey] = useState('')
   const [model, setModel] = useState('')
   const [endpoint, setEndpoint] = useState(defaults[0].endpoint)
@@ -86,7 +80,7 @@ export default function VideoProvidersPage() {
       <header className="flex items-center justify-between"><div><h1 className="text-2xl font-bold text-slate-900">Video Generation Providers</h1><p className="text-sm text-slate-600">Bring your own API key (BYOK)</p></div><Link href="/dashboard" className="text-indigo-600 underline">Back to Studio</Link></header>
       <section className="rounded-xl border bg-white p-5 shadow-sm space-y-4">
         <h2 className="text-lg font-semibold">Add provider</h2>
-        <label className="block text-sm font-medium">Provider Name<select className="mt-1 w-full rounded border p-2" value={name} onChange={e => { setName(e.target.value); const d=defaults.find(x=>x.name===e.target.value); if(d)setEndpoint(d.endpoint) }}>{defaults.map(d=><option key={d.name}>{d.name}</option>)}</select></label>
+        <label className="block text-sm font-medium">Provider Name<input value={name} onChange={e=>setName(e.target.value)} className="mt-1 w-full rounded border p-2" placeholder="Enter provider name" /></label>
         <label className="block text-sm font-medium">API Key<input type="password" autoComplete="off" value={apiKey} onChange={e=>setApiKey(e.target.value)} placeholder="Paste your provider API key" className="mt-1 w-full rounded border p-2" /></label>
         <label className="block text-sm font-medium">API Endpoint<input value={endpoint} onChange={e=>setEndpoint(e.target.value)} className="mt-1 w-full rounded border p-2" placeholder="https://api.provider.com" /></label>
         <div className="flex flex-wrap gap-2"><button onClick={test} disabled={testing || !apiKey || !endpoint} className="rounded bg-slate-800 px-4 py-2 text-white disabled:opacity-50">{testing?'Testing…':'Test Connection & Auto-detect Models'}</button></div>
@@ -100,7 +94,7 @@ export default function VideoProvidersPage() {
         {providers.length===0 && <p className="text-sm text-slate-600">No providers saved in this browser session.</p>}
         {providers.map(p=><div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"><div><p className="font-semibold">{p.name} · {p.model}</p><p className="text-xs text-slate-500">{p.endpoint}</p><p className="text-xs">{p.active?'Active':'Inactive'} · API key encrypted locally</p></div><div className="flex gap-2"><button onClick={()=>activate(p.id)} className="rounded border px-3 py-1 text-sm">{p.active?'Default':'Set default'}</button><button onClick={()=>remove(p.id)} className="rounded border border-red-300 px-3 py-1 text-sm text-red-700">Delete</button></div></div>)}
       </section>
-      <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">Security note: this first version encrypts keys in this browser using AES-GCM. The encryption key stays in the current tab session, so providers must be added again after the tab session ends. This is not account-synced server storage; do not use a shared/public device. API keys are sent only to the provider test route when you test them.</p>
+      <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">Security note: this first version encrypts keys in this browser using AES-GCM. The encryption key stays in the current tab session, so saved providers can be decrypted only while that tab session remains open. This is not account-synced server storage; do not use a shared/public device. API keys are sent to your configured endpoint when testing, generating, and checking task status. This page currently works only with providers that implement the OpenAI-compatible /v1/models and /v1/videos API shape. Provider-specific adapters are not included yet.</p>
     </div>
   </main>
 }
