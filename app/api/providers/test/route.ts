@@ -1,43 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-function safeEndpoint(value: unknown): URL | null {
-  if (typeof value !== 'string') return null
-  try {
-    const url = new URL(value)
-    if (url.protocol !== 'https:' || url.username || url.password) return null
-    const host = url.hostname.toLowerCase()
-    if (host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal') ||
-        host === '127.0.0.1' || host === '::1' || /^10\./.test(host) ||
-        /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host)) return null
-    return url
-  } catch { return null }
-}
+const PROVIDERS = {
+  runway: { url: 'https://api.dev.runwayml.com/v1/tasks/00000000-0000-4000-8000-000000000000', auth: 'Bearer', version: true },
+  luma: { url: 'https://agents.lumalabs.ai/v1/generations/00000000-0000-4000-8000-000000000000', auth: 'Bearer', version: false },
+  fal: { url: 'https://queue.fal.run/alibaba/wan-3.0/requests/00000000-0000-4000-8000-000000000000/status', auth: 'Key', version: false },
+} as const
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
+    const providerId = body.providerId as keyof typeof PROVIDERS
     const apiKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : ''
-    const endpoint = safeEndpoint(body.endpoint)
-    if (!apiKey || apiKey.length > 4096 || !endpoint) {
-      return NextResponse.json({ ok: false, message: 'Enter a valid API key and HTTPS API endpoint.' }, { status: 400 })
-    }
-    const modelsUrl = new URL(endpoint.toString())
-    modelsUrl.pathname = modelsUrl.pathname.replace(/\/$/, '') + '/v1/models'
-    modelsUrl.search = ''
-    const response = await fetch(modelsUrl, {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' },
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(12000),
-    })
-    if (!response.ok) {
-      return NextResponse.json({ ok: false, message: `Provider responded with HTTP ${response.status}. Check the key and endpoint; this provider may not expose a compatible models endpoint.` }, { status: 200 })
-    }
-    const data = await response.json().catch(() => ({}))
-    const models = Array.isArray(data?.data) ? data.data.map((m: any) => m?.id).filter((x: unknown) => typeof x === 'string').slice(0, 100) : []
-    return NextResponse.json({ ok: true, message: 'Connection successful.', models })
-  } catch {
-    return NextResponse.json({ ok: false, message: 'Could not reach this provider. Check the HTTPS endpoint and try again.' }, { status: 200 })
+    const provider = PROVIDERS[providerId]
+    if (!provider || !apiKey || apiKey.length > 4096) return NextResponse.json({ ok: false, message: 'Pumili ng supported provider at maglagay ng valid API key.' }, { status: 400 })
+    const headers: Record<string, string> = { Authorization: `${provider.auth} ${apiKey}`, Accept: 'application/json' }
+    if (provider.version) headers['X-Runway-Version'] = '2024-11-06'
+    const response = await fetch(provider.url, { headers, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(12000) })
+    if (response.status === 401 || response.status === 403) return NextResponse.json({ ok: false, message: 'Hindi tinanggap ang API key. I-check kung tama ang key at may API access ang account.' }, { status: 200 })
+    if (response.status === 404 || response.ok) return NextResponse.json({ ok: true, message: `Connection successful: ${providerId} API key was accepted. Walang video na ginawa o siningil sa test na ito.` })
+    return NextResponse.json({ ok: false, message: `Provider test returned HTTP ${response.status}. I-check ang API access o subukan ulit.` }, { status: 200 })
+  } catch (error: any) {
+    return NextResponse.json({ ok: false, message: error?.name === 'TimeoutError' ? 'Nag-timeout ang provider test.' : 'Hindi maabot ang provider. I-check ang internet connection at subukan ulit.' }, { status: 200 })
   }
 }
