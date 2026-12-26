@@ -1,0 +1,28 @@
+name: StoryForge CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, free-first-video-pipeline]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Setup Node.js
+        uses: actions/setup-node@1e60f620b9541d7a9e8f8a3e7c9a1c4c4b2a3d5f
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
