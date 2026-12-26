@@ -53,6 +53,7 @@ export default function Dashboard() {
   const [visualStyle, setVisualStyle] = useState('Cinematic')
   const [aspectRatio, setAspectRatio] = useState('16:9')
   const [sceneCount, setSceneCount] = useState(3)
+  const [videoDuration, setVideoDuration] = useState('')
   const [storyboardCards, setStoryboardCards] = useState<StoryboardCard[]>([])
   const [screenplay, setScreenplay] = useState('')
   const [isGenerating, setIsGenerating] = useState(false)
@@ -102,7 +103,7 @@ export default function Dashboard() {
       const response = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, aspectRatio, duration: 5, provider: { apiKey: provider.apiKey, endpoint: provider.endpoint, model: provider.model } })
+        body: JSON.stringify({ prompt, aspectRatio, ...(videoDuration ? { duration: Number(videoDuration) } : {}), provider: { apiKey: provider.apiKey, endpoint: provider.endpoint, model: provider.model } })
       })
 
       const data = await response.json()
@@ -305,6 +306,11 @@ export default function Dashboard() {
                 </div>
               </div>
 
+              <div className="mt-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Video duration (optional, 5 seconds–3 hours)</label>
+                <input type="number" min="5" max="10800" step="1" value={videoDuration} onChange={e => setVideoDuration(e.target.value === '' ? '' : String(Math.max(5, Math.min(10800, Number(e.target.value) || 5))))} placeholder="Leave blank for provider default" className="w-full rounded-md border border-gray-300 px-3 py-2" />
+                <p className="mt-1 text-xs text-gray-500">Maximum request: 10,800 seconds. Your provider may support a shorter maximum.</p>
+              </div>
               <button
                 onClick={generateStoryboard}
                 className="mt-4 w-full sm:w-auto px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition"
