@@ -86,7 +86,8 @@ export default function MovieStudioPage() {
           body: JSON.stringify({ prompt: scene.prompt, aspectRatio: ratio, duration: 5, provider: { apiKey: provider.apiKey, endpoint: provider.endpoint, model: provider.model } })
         })
         const startData = await start.json().catch(() => ({}))
-        if (!start.ok) throw new Error(startData.message || startData.error || 'Hindi nasimulan ang generation.')
+        if (!start.ok) throw new Error(startData.message || startData.error || `Hindi nasimulan ang generation (HTTP ${start.status}).`)
+        if (typeof startData.taskId !== 'string' || !startData.taskId.trim()) throw new Error('Tinanggap ng provider ang request pero walang task ID sa response. Hindi makakapag-poll ng status.')
         let finished = false
         for (let attempt = 0; attempt < 3600; attempt++) {
           await wait(3000)
