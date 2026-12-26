@@ -53,17 +53,17 @@ export default function Dashboard() {
   const [visualStyle, setVisualStyle] = useState('Cinematic')
   const [aspectRatio, setAspectRatio] = useState('16:9')
   const [sceneCount, setSceneCount] = useState(3)
-  const [storyboardCards, setStoryboardCards] = useState&lt;StoryboardCard[]&gt;([])
+  const [storyboardCards, setStoryboardCards] = useState<StoryboardCard[]>([])
   const [screenplay, setScreenplay] = useState('')
   const [isGenerating, setIsGenerating] = useState(false)
-  const [taskId, setTaskId] = useState&lt;string | null&gt;(null)
-  const [taskStatus, setTaskStatus] = useState&lt;string&gt;('')
-  const [videoUrl, setVideoUrl] = useState&lt;string | null&gt;(null)
-  const [error, setError] = useState&lt;string | null&gt;(null)
+  const [taskId, setTaskId] = useState<string | null>(null)
+  const [taskStatus, setTaskStatus] = useState<string>('')
+  const [videoUrl, setVideoUrl] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const generateStoryboard = () => {
     const cards: StoryboardCard[] = []
-    for (let i = 1; i &lt;= sceneCount; i++) {
+    for (let i = 1; i <= sceneCount; i++) {
       cards.push({
         id: `scene-${i}`,
         sceneNumber: i,
@@ -76,14 +76,14 @@ export default function Dashboard() {
     
     // Generate sample screenplay
     let script = `SCREENPLAY: ${title || 'Untitled'}\n\nGenre: ${genre}\nVisual Style: ${visualStyle}\n\nFADE IN:\n\n`
-    for (let i = 1; i &lt;= sceneCount; i++) {
+    for (let i = 1; i <= sceneCount; i++) {
       script += `\nSCENE ${i}\n${storyIdea || 'Your story begins...'}\n\n`
     }
     script += '\nFADE OUT.'
     setScreenplay(script)
   }
 
-  const handleGenerateVideo = async () =&gt; {
+  const handleGenerateVideo = async () => {
     if (!storyIdea.trim()) {
       setError('Please enter a story idea')
       return
@@ -115,7 +115,7 @@ export default function Dashboard() {
       setTaskStatus('Task created. Polling for status...')
 
       // Poll for status
-      const pollInterval = setInterval(async () =&gt; {
+      const pollInterval = setInterval(async () => {
         try {
           const statusResponse = await fetch(`/api/status/${data.taskId}`, { headers: { 'x-provider-key': provider.apiKey, 'x-provider-endpoint': provider.endpoint, 'x-provider-model': provider.model } })
           const statusData = await statusResponse.json()
@@ -138,7 +138,7 @@ export default function Dashboard() {
       }, 3000)
 
       // Stop polling after 5 minutes
-      setTimeout(() =&gt; {
+      setTimeout(() => {
         clearInterval(pollInterval)
         if (isGenerating) {
           setTaskStatus('Generation is taking longer than expected. Check your selected provider dashboard.')
@@ -153,269 +153,269 @@ export default function Dashboard() {
   }
 
   return (
-    &lt;div className="min-h-screen bg-gradient-to-b from-slate-50 to-white"&gt;
-      &lt;header className="bg-white shadow-sm border-b"&gt;
-        &lt;div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4"&gt;
-          &lt;div className="flex items-center justify-between"&gt;
-            &lt;div className="flex items-center gap-3"&gt;
-            &lt;Link href="/dashboard/providers" className="text-sm text-indigo-600 underline"&gt;Video Providers / BYOK&lt;/Link&gt;
-            &lt;Link href="/" className="text-2xl font-bold text-indigo-60"&gt;
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+      <header className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+            <Link href="/dashboard/providers" className="text-sm text-indigo-600 underline">Video Providers / BYOK</Link>
+            <Link href="/" className="text-2xl font-bold text-indigo-60">
               🎬 AI Story Generator
-            &lt;/Link&gt;
-            &lt;/div&gt;
-            &lt;Link 
+            </Link>
+            </div>
+            <Link 
               href="/" 
               className="text-sm text-gray-600 hover:text-gray-900"
-            &gt;
+            >
               ← Back to Home
-            &lt;/Link&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/header&gt;
+            </Link>
+          </div>
+        </div>
+      </header>
 
-      &lt;main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"&gt;
-        &lt;div className="grid grid-cols-1 lg:grid-cols-3 gap-8"&gt;
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
           {/* Left Column - Story Configuration */}
-          &lt;div className="lg:col-span-2 space-y-6"&gt;
+          <div className="lg:col-span-2 space-y-6">
             
             {/* Story Basics */}
-            &lt;div className="bg-white rounded-lg shadow p-6"&gt;
-              &lt;h2 className="text-xl font-semibold mb-4"&gt;Story Details&lt;/h2&gt;
+            <div className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold mb-4">Story Details</h2>
               
-              &lt;div className="space-y-4"&gt;
-                &lt;div&gt;
-                  &lt;label className="block text-sm font-medium text-gray-700 mb-2"&gt;
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
                     Title
-                  &lt;/label&gt;
-                  &lt;input
+                  </label>
+                  <input
                     type="text"
                     value={title}
-                    onChange={(e) =&gt; setTitle(e.target.value)}
+                    onChange={(e) => setTitle(e.target.value)}
                     placeholder="Enter your story title"
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  /&gt;
-                &lt;/div&gt;
+                  />
+                </div>
 
-                &lt;div&gt;
-                  &lt;label className="block text-sm font-medium text-gray-700 mb-2"&gt;
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
                     Genre
-                  &lt;/label&gt;
-                  &lt;div className="grid grid-cols-2 sm:grid-cols-5 gap-2"&gt;
-                    {GENRES.map((g) =&gt; (
-                      &lt;button
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    {GENRES.map((g) => (
+                      <button
                         key={g.value}
-                        onClick={() =&gt; setGenre(g.value)}
+                        onClick={() => setGenre(g.value)}
                         className={`px-3 py-2 rounded-md text-sm font-medium transition ${
                           genre === g.value
                             ? 'bg-indigo-600 text-white'
                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                         }`}
-                      &gt;
+                      >
                         {g.emoji} {g.label}
-                      &lt;/button&gt;
+                      </button>
                     ))}
-                  &lt;/div&gt;
-                &lt;/div&gt;
+                  </div>
+                </div>
 
-                &lt;div&gt;
-                  &lt;label className="block text-sm font-medium text-gray-700 mb-2"&gt;
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
                     Story Idea
-                  &lt;/label&gt;
-                  &lt;textarea
+                  </label>
+                  <textarea
                     value={storyIdea}
-                    onChange={(e) =&gt; setStoryIdea(e.target.value)}
+                    onChange={(e) => setStoryIdea(e.target.value)}
                     placeholder="Describe your story idea..."
                     rows={4}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  /&gt;
-                &lt;/div&gt;
+                  />
+                </div>
 
-                &lt;div&gt;
-                  &lt;label className="block text-sm font-medium text-gray-700 mb-2"&gt;
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
                     Characters (optional)
-                  &lt;/label&gt;
-                  &lt;textarea
+                  </label>
+                  <textarea
                     value={characters}
-                    onChange={(e) =&gt; setCharacters(e.target.value)}
+                    onChange={(e) => setCharacters(e.target.value)}
                     placeholder="List your main characters..."
                     rows={3}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  /&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-            &lt;/div&gt;
+                  />
+                </div>
+              </div>
+            </div>
 
             {/* Visual Settings */}
-            &lt;div className="bg-white rounded-lg shadow p-6"&gt;
-              &lt;h2 className="text-xl font-semibold mb-4"&gt;Visual Settings&lt;/h2&gt;
+            <div className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold mb-4">Visual Settings</h2>
               
-              &lt;div className="grid grid-cols-1 sm:grid-cols-3 gap-4"&gt;
-                &lt;div&gt;
-                  &lt;label className="block text-sm font-medium text-gray-700 mb-2"&gt;
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
                     Visual Style
-                  &lt;/label&gt;
-                  &lt;select
+                  </label>
+                  <select
                     value={visualStyle}
-                    onChange={(e) =&gt; setVisualStyle(e.target.value)}
+                    onChange={(e) => setVisualStyle(e.target.value)}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  &gt;
-                    {VISUAL_STYLES.map((style) =&gt; (
-                      &lt;option key={style} value={style}&gt;{style}&lt;/option&gt;
+                  >
+                    {VISUAL_STYLES.map((style) => (
+                      <option key={style} value={style}>{style}</option>
                     ))}
-                  &lt;/select&gt;
-                &lt;/div&gt;
+                  </select>
+                </div>
 
-                &lt;div&gt;
-                  &lt;label className="block text-sm font-medium text-gray-700 mb-2"&gt;
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
                     Aspect Ratio
-                  &lt;/label&gt;
-                  &lt;select
+                  </label>
+                  <select
                     value={aspectRatio}
-                    onChange={(e) =&gt; setAspectRatio(e.target.value)}
+                    onChange={(e) => setAspectRatio(e.target.value)}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  &gt;
-                    &lt;option value="16:9"&gt;16:9 (Landscape)&lt;/option&gt;
-                    &lt;option value="9:16"&gt;9:16 (Portrait)&lt;/option&gt;
-                    &lt;option value="1:1"&gt;1:1 (Square)&lt;/option&gt;
-                  &lt;/select&gt;
-                &lt;/div&gt;
+                  >
+                    <option value="16:9">16:9 (Landscape)</option>
+                    <option value="9:16">9:16 (Portrait)</option>
+                    <option value="1:1">1:1 (Square)</option>
+                  </select>
+                </div>
 
-                &lt;div&gt;
-                  &lt;label className="block text-sm font-medium text-gray-700 mb-2"&gt;
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
                     Scene Count
-                  &lt;/label&gt;
-                  &lt;input
+                  </label>
+                  <input
                     type="number"
                     min="1"
                     max="10"
                     value={sceneCount}
-                    onChange={(e) =&gt; setSceneCount(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))}
+                    onChange={(e) => setSceneCount(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  /&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
+                  />
+                </div>
+              </div>
 
-              &lt;button
+              <button
                 onClick={generateStoryboard}
                 className="mt-4 w-full sm:w-auto px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition"
-              &gt;
+              >
                 Generate Storyboard
-              &lt;/button&gt;
-            &lt;/div&gt;
+              </button>
+            </div>
 
             {/* Storyboard Cards */}
-            {storyboardCards.length &gt; 0 && (
-              &lt;div className="bg-white rounded-lg shadow p-6"&gt;
-                &lt;h2 className="text-xl font-semibold mb-4"&gt;Storyboard&lt;/h2&gt;
-                &lt;div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"&gt;
-                  {storyboardCards.map((card) =&gt; (
-                    &lt;div
+            {storyboardCards.length > 0 && (
+              <div className="bg-white rounded-lg shadow p-6">
+                <h2 className="text-xl font-semibold mb-4">Storyboard</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {storyboardCards.map((card) => (
+                    <div
                       key={card.id}
                       className="border rounded-lg p-4 hover:shadow-md transition"
-                    &gt;
-                      &lt;div className="flex items-center justify-between mb-2"&gt;
-                        &lt;span className="text-sm font-semibold text-indigo-600"&gt;
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-semibold text-indigo-600">
                           {card.title}
-                        &lt;/span&gt;
-                        &lt;span className={`text-xs px-2 py-1 rounded ${
+                        </span>
+                        <span className={`text-xs px-2 py-1 rounded ${
                           card.status === 'completed' ? 'bg-green-100 text-green-800' :
                           card.status === 'generating' ? 'bg-yellow-100 text-yellow-800' :
                           card.status === 'failed' ? 'bg-red-100 text-red-800' :
                           'bg-gray-100 text-gray-800'
-                        }`}&gt;
+                        }`}>
                           {card.status}
-                        &lt;/span&gt;
-                      &lt;/div&gt;
-                      &lt;p className="text-sm text-gray-600"&gt;{card.description}&lt;/p&gt;
-                    &lt;/div&gt;
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600">{card.description}</p>
+                    </div>
                   ))}
-                &lt;/div&gt;
-              &lt;/div&gt;
+                </div>
+              </div>
             )}
 
             {/* Screenplay Panel */}
             {screenplay && (
-              &lt;div className="bg-white rounded-lg shadow p-6"&gt;
-                &lt;h2 className="text-xl font-semibold mb-4"&gt;Screenplay&lt;/h2&gt;
-                &lt;pre className="bg-gray-50 p-4 rounded-md text-sm overflow-x-auto whitespace-pre-wrap"&gt;
+              <div className="bg-white rounded-lg shadow p-6">
+                <h2 className="text-xl font-semibold mb-4">Screenplay</h2>
+                <pre className="bg-gray-50 p-4 rounded-md text-sm overflow-x-auto whitespace-pre-wrap">
                   {screenplay}
-                &lt;/pre&gt;
-              &lt;/div&gt;
+                </pre>
+              </div>
             )}
-          &lt;/div&gt;
+          </div>
 
           {/* Right Column - Generation & Preview */}
-          &lt;div className="space-y-6"&gt;
+          <div className="space-y-6">
             
             {/* Generate Video */}
-            &lt;div className="bg-white rounded-lg shadow p-6"&gt;
-              &lt;h2 className="text-xl font-semibold mb-4"&gt;Generate Video&lt;/h2&gt;
+            <div className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold mb-4">Generate Video</h2>
               
-              &lt;button
+              <button
                 onClick={handleGenerateVideo}
                 disabled={isGenerating || !storyIdea.trim()}
                 className="w-full px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-md hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition font-semibold"
-              &gt;
+              >
                 {isGenerating ? '⏳ Generating...' : '🎥 Generate Video'}
-              &lt;/button&gt;
+              </button>
 
               {error && (
-                &lt;div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-md"&gt;
-                  &lt;p className="text-sm text-red-800"&gt;{error}&lt;/p&gt;
-                &lt;/div&gt;
+                <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-md">
+                  <p className="text-sm text-red-800">{error}</p>
+                </div>
               )}
 
               {taskStatus && (
-                &lt;div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-md"&gt;
-                  &lt;p className="text-sm text-blue-800"&gt;{taskStatus}&lt;/p&gt;
+                <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
+                  <p className="text-sm text-blue-800">{taskStatus}</p>
                   {taskId && (
-                    &lt;p className="text-xs text-blue-600 mt-1"&gt;Task ID: {taskId}&lt;/p&gt;
+                    <p className="text-xs text-blue-600 mt-1">Task ID: {taskId}</p>
                   )}
-                &lt;/div&gt;
+                </div>
               )}
-            &lt;/div&gt;
+            </div>
 
             {/* Video Preview */}
-            &lt;div className="bg-white rounded-lg shadow p-6"&gt;
-              &lt;h2 className="text-xl font-semibold mb-4"&gt;Video Preview&lt;/h2&gt;
+            <div className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold mb-4">Video Preview</h2>
               
               {videoUrl ? (
-                &lt;div className="aspect-video bg-black rounded-md overflow-hidden"&gt;
-                  &lt;video
+                <div className="aspect-video bg-black rounded-md overflow-hidden">
+                  <video
                     src={videoUrl}
                     controls
                     className="w-full h-full"
-                  /&gt;
-                &lt;/div&gt;
+                  />
+                </div>
               ) : (
-                &lt;div className="aspect-video bg-gray-100 rounded-md flex items-center justify-center"&gt;
-                  &lt;div className="text-center text-gray-400"&gt;
-                    &lt;p className="text-4xl mb-2"&gt;🎬&lt;/p&gt;
-                    &lt;p className="text-sm"&gt;Your video will appear here&lt;/p&gt;
-                  &lt;/div&gt;
-                &lt;/div&gt;
+                <div className="aspect-video bg-gray-100 rounded-md flex items-center justify-center">
+                  <div className="text-center text-gray-400">
+                    <p className="text-4xl mb-2">🎬</p>
+                    <p className="text-sm">Your video will appear here</p>
+                  </div>
+                </div>
               )}
-            &lt;/div&gt;
+            </div>
 
             {/* Info Card */}
-            &lt;div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4"&gt;
-              &lt;h3 className="font-semibold text-indigo-900 mb-2"&gt;💡 Connect your video provider&lt;/h3&gt;
-              &lt;p className="text-sm text-indigo-800 mb-2"&gt;
+            <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
+              <h3 className="font-semibold text-indigo-900 mb-2">💡 Connect your video provider</h3>
+              <p className="text-sm text-indigo-800 mb-2">
                 Add your own supported video API key in Video Providers. The current adapter supports OpenAI-compatible video endpoints.
-              &lt;/p&gt;
-              &lt;a
+              </p>
+              <a
                 href="/dashboard/providers"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm text-indigo-600 hover:underline font-medium"
-              &gt;
+              >
                 Configure Video Provider →
-              &lt;/a&gt;
-            &lt;/div&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/main&gt;
-    &lt;/div&gt;
+              </a>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
   )
 }
