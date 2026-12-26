@@ -51,7 +51,10 @@ export default function VideoProvidersPage() {
   useEffect(() => { decryptProviders().then(items => { setProviders(items); setActiveId(items.find(p => p.active)?.id || '') }) }, [])
   const save = async () => {
     if (!name.trim() || !apiKey.trim() || !model.trim() || !endpoint.trim()) { setStatus('Complete all provider fields first.'); return }
-    const item: Provider = { id: crypto.randomUUID(), name: name.trim(), apiKey: apiKey.trim(), model: model.trim(), endpoint: endpoint.trim(), active: providers.length === 0 }
+    let safeEndpoint: URL
+    try { safeEndpoint = new URL(endpoint.trim()) } catch { setStatus('Enter a valid HTTPS API endpoint.'); return }
+    if (safeEndpoint.protocol !== 'https:' || safeEndpoint.username || safeEndpoint.password) { setStatus('Use a public HTTPS endpoint without embedded username or password.'); return }
+    const item: Provider = { id: crypto.randomUUID(), name: name.trim(), apiKey: apiKey.trim(), model: model.trim(), endpoint: safeEndpoint.toString().replace(/\\/$/, ''), active: providers.length === 0 }
     const next = [...providers, item]
     await encryptProviders(next); setProviders(next); if (item.active) setActiveId(item.id)
     setApiKey(''); setModel(''); setStatus('Provider saved in this browser session vault.')
@@ -60,9 +63,9 @@ export default function VideoProvidersPage() {
     setTesting(true); setStatus('')
     try {
       const response = await fetch('/api/providers/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ apiKey, endpoint }) })
-      const result = await response.json()
+      const result = await response.json().catch(() => ({}))
       setModels(result.models || [])
-      setStatus(result.message || 'Connection test finished.')
+      setStatus(result.message || (response.ok ? 'Connection test finished.' : `Connection test failed (HTTP ${response.status}).`))
       if (result.models?.length && !model) setModel(result.models[0])
     } catch { setStatus('Connection test failed.') } finally { setTesting(false) }
   }
