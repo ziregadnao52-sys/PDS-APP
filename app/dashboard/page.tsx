@@ -308,9 +308,11 @@ export default function Dashboard() {
               </div>
 
               <div className="mt-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Video duration (optional, 5 seconds–3 hours)</label>
-                <input type="number" min="5" max="10800" step="1" value={videoDuration} onChange={e => setVideoDuration(e.target.value === '' ? '' : String(Math.max(5, Math.min(10800, Number(e.target.value) || 5))))} placeholder="Leave blank for provider default" className="w-full rounded-md border border-gray-300 px-3 py-2" />
-                <p className="mt-1 text-xs text-gray-500">Maximum request: 10,800 seconds. Your provider may support a shorter maximum.</p>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Video duration per clip</label>
+                <select value={videoDuration} onChange={e => setVideoDuration(e.target.value)} className="w-full rounded-md border border-gray-300 px-3 py-2">
+                  <option value="">Provider default (5 seconds)</option><option value="5">5 seconds</option><option value="10">10 seconds</option>
+                </select>
+                <p className="mt-1 text-xs text-gray-500">Built-in provider adapters currently support 5- or 10-second clips.</p>
               </div>
               <button
                 onClick={generateStoryboard}
