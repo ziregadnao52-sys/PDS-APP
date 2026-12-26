@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     if (provider.version) headers['X-Runway-Version'] = '2024-11-06'
     const response = await fetch(provider.url, { headers, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(12000) })
     if (response.status === 401 || response.status === 403) return NextResponse.json({ ok: false, message: 'Hindi tinanggap ang API key. I-check kung tama ang key at may API access ang account.' }, { status: 200 })
-    if (response.status === 404 || response.ok) return NextResponse.json({ ok: true, message: `Connection successful: ${providerId} API key was accepted. Walang video na ginawa o siningil sa test na ito.` })
+    if (response.status !== 401 && response.status !== 403 && response.status < 500) return NextResponse.json({ ok: true, message: `Connection successful: ${providerId} API key was accepted. Walang video na ginawa o siningil sa test na ito.` })
     return NextResponse.json({ ok: false, message: `Provider test returned HTTP ${response.status}. I-check ang API access o subukan ulit.` }, { status: 200 })
   } catch (error: any) {
     return NextResponse.json({ ok: false, message: error?.name === 'TimeoutError' ? 'Nag-timeout ang provider test.' : 'Hindi maabot ang provider. I-check ang internet connection at subukan ulit.' }, { status: 200 })
