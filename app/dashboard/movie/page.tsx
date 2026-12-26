@@ -67,7 +67,7 @@ export default function MovieStudioPage() {
     if (!scenes.length) { setError('Gumawa muna ng scene plan.'); return }
     let provider: any = null
     try { provider = await activeProvider() } catch { setError('Hindi mabasa ang saved provider. I-open ulit ang Video Providers sa parehong browser tab at i-check ang active provider.'); return }
-    if (!provider?.apiKey || !provider?.endpoint || !provider?.model) {
+    if (!provider?.apiKey || !provider?.providerId) {
       setError('Walang active provider. I-set up muna sa Video Providers.')
       return
     }
@@ -84,7 +84,7 @@ export default function MovieStudioPage() {
       try {
         const start = await fetch('/api/generate', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: scene.prompt, aspectRatio: ratio, ...(clipDuration ? { duration: Number(clipDuration) } : {}), provider: { apiKey: provider.apiKey, endpoint: provider.endpoint, model: provider.model } })
+          body: JSON.stringify({ prompt: scene.prompt, aspectRatio: ratio, ...(clipDuration ? { duration: Number(clipDuration) } : {}), provider: { providerId: provider.providerId, apiKey: provider.apiKey } })
         })
         const startData = await start.json().catch(() => ({}))
         if (!start.ok) throw new Error(startData.message || startData.error || `Hindi nasimulan ang generation (HTTP ${start.status}).`)
@@ -96,7 +96,7 @@ export default function MovieStudioPage() {
           let statusData: any
           try {
             statusResponse = await fetch(`/api/status/${encodeURIComponent(startData.taskId)}`, {
-              headers: { 'x-provider-key': provider.apiKey, 'x-provider-endpoint': provider.endpoint, 'x-provider-model': provider.model }
+              headers: { 'x-provider-key': provider.apiKey, 'x-provider-id': provider.providerId }
             })
             statusData = await statusResponse.json().catch(() => ({}))
           } catch {
