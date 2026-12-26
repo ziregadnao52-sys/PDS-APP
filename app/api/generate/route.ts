@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 10000) return NextResponse.json({ error: 'Invalid prompt', message: 'Enter a story prompt of up to 10,000 characters.' }, { status: 400 })
     if (!isAllowedPrompt(prompt)) return NextResponse.json({ error: 'Content not supported', message: 'Please revise the prompt to keep generated content age-appropriate and non-graphic.' }, { status: 400 })
     if (!['16:9','9:16','1:1'].includes(aspectRatio)) return NextResponse.json({ error: 'Invalid aspect ratio' }, { status: 400 })
-    if (![5,10].includes(duration)) return NextResponse.json({ error: 'Invalid duration', message: 'This adapter currently supports 5- or 10-second clips per request.' }, { status: 400 })
+    if (duration !== undefined && (!Number.isInteger(duration) || duration < 5 || duration > 10800)) return NextResponse.json({ error: 'Invalid duration', message: 'Duration must be optional or an integer from 5 seconds up to 10,800 seconds (3 hours). Your provider may enforce a lower limit.' }, { status: 400 })
     const url = new URL(endpoint.toString())
     url.pathname = url.pathname.replace(/\/$/, '') + '/v1/videos'
     url.search = ''
