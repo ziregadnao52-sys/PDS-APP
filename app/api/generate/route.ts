@@ -11,6 +11,12 @@ function endpointUrl(value: unknown): URL | null {
   } catch { return null }
 }
 
+function isAllowedPrompt(prompt: string): boolean {
+  const text = prompt.toLowerCase()
+  const disallowed = ['pornographic', 'explicit sexual', 'sexualized minor', 'graphic gore', 'dismemberment', 'mutilation']
+  return !disallowed.some(term => text.includes(term))
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
@@ -20,6 +26,7 @@ export async function POST(request: NextRequest) {
     const endpoint = endpointUrl(body.provider?.endpoint)
     if (!apiKey || !model || !endpoint) return NextResponse.json({ error: 'Provider required', message: 'Please add your video generation provider API key first.' }, { status: 400 })
     if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 10000) return NextResponse.json({ error: 'Invalid prompt', message: 'Enter a story prompt of up to 10,000 characters.' }, { status: 400 })
+    if (!isAllowedPrompt(prompt)) return NextResponse.json({ error: 'Content not supported', message: 'Please revise the prompt to keep generated content age-appropriate and non-graphic.' }, { status: 400 })
     if (!['16:9','9:16','1:1'].includes(aspectRatio)) return NextResponse.json({ error: 'Invalid aspect ratio' }, { status: 400 })
     if (![5,10].includes(duration)) return NextResponse.json({ error: 'Invalid duration', message: 'This adapter currently supports 5- or 10-second clips per request.' }, { status: 400 })
     const url = new URL(endpoint.toString())
