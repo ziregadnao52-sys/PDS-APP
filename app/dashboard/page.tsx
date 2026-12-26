@@ -165,8 +165,8 @@ export default function Dashboard() {
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-            <Link href="/dashboard/providers" className="text-sm text-indigo-600 underline">Video Providers / BYOK</Link>
+            <div className="flex flex-wrap items-center gap-3">
+            <Link href="/dashboard/providers" className="text-sm text-indigo-6000 underline">Video Providers / BYOK</Link>
             <Link href="/dashboard/movie" className="text-sm text-indigo-600 underline">Movie Studio</Link>
             <Link href="/" className="text-2xl font-bold text-indigo-60">
               🎬 AI Story Generator
