@@ -59,7 +59,7 @@ export default function Dashboard() {
     setStoryboardCards(cards)
     
     // Generate sample screenplay
-    const script = `SCREENPLAY: ${title || 'Untitled'}\n\nGenre: ${genre}\nVisual Style: ${visualStyle}\n\nFADE IN:\n\n`
+    let script = `SCREENPLAY: ${title || 'Untitled'}\n\nGenre: ${genre}\nVisual Style: ${visualStyle}\n\nFADE IN:\n\n`
     for (let i = 1; i &lt;= sceneCount; i++) {
       script += `\nSCENE ${i}\n${storyIdea || 'Your story begins...'}\n\n`
     }
