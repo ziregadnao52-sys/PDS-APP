@@ -115,45 +115,42 @@ export default function Dashboard() {
       setTaskId(data.taskId)
       setTaskStatus('Task created. Polling for status...')
 
-      // Poll for status with a bounded timeout. The local flag avoids stale React state in timers.
+      // Poll sequentially to avoid overlapping requests. Keep the task alive for up to 3 hours.
       let generationFinished = false
-      const pollInterval = setInterval(async () => {
+      for (let attempt = 0; attempt < 3600; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 3000))
         try {
-          const statusResponse = await fetch(`/api/status/${encodeURIComponent(data.taskId)}`, { headers: { 'x-provider-key': provider.apiKey, 'x-provider-endpoint': provider.endpoint, 'x-provider-model': provider.model } })
-          const statusData = await statusResponse.json()
-          if (!statusResponse.ok) throw new Error(statusData.message || 'Status check failed')
-
+          const statusResponse = await fetch(`/api/status/${encodeURIComponent(data.taskId)}`, {
+            headers: { 'x-provider-key': provider.apiKey, 'x-provider-endpoint': provider.endpoint, 'x-provider-model': provider.model }
+          })
+          const statusData = await statusResponse.json().catch(() => ({}))
+          if (!statusResponse.ok) {
+            if (statusResponse.status === 429 || statusResponse.status >= 500) {
+              setTaskStatus(`Provider temporarily unavailable (HTTP ${statusResponse.status}); retrying…`)
+              continue
+            }
+            throw new Error(statusData.message || `Status check failed (HTTP ${statusResponse.status}).`)
+          }
           const normalizedStatus = String(statusData.status || '').toUpperCase()
           setTaskStatus(`Status: ${normalizedStatus || 'PROCESSING'}`)
-
           if (['SUCCEEDED', 'SUCCESS', 'COMPLETE', 'COMPLETED'].includes(normalizedStatus)) {
             generationFinished = true
-            clearInterval(pollInterval)
-            if (!statusData.videoUrl) setError('Generation completed, but the provider did not return a video URL.')
-            else setVideoUrl(statusData.videoUrl)
+            if (!statusData.videoUrl) throw new Error('Generation completed, but the provider did not return a video URL.')
+            setVideoUrl(statusData.videoUrl)
             setTaskStatus('Video generation complete!')
-            setIsGenerating(false)
-          } else if (['FAILED', 'ERROR', 'CANCELED', 'CANCELLED'].includes(normalizedStatus)) {
-            generationFinished = true
-            clearInterval(pollInterval)
-            setError(statusData.failure || 'Generation failed')
-            setIsGenerating(false)
+            break
           }
-        } catch (err: any) {
-          console.error('Polling error:', err)
-          setTaskStatus(err?.message || 'Temporary status check error; retrying…')
+          if (['FAILED', 'ERROR', 'CANCELED', 'CANCELLED'].includes(normalizedStatus)) {
+            generationFinished = true
+            throw new Error(statusData.failure || 'Generation failed')
+          }
+        } catch (pollError: any) {
+          if (pollError?.message?.includes('Generation failed') || pollError?.message?.includes('did not return a video URL')) throw pollError
+          setTaskStatus(pollError?.message || 'Temporary status check error; retrying…')
         }
-      }, 3000)
-
-      // Stop polling after 5 minutes even if React state has not re-rendered.
-      setTimeout(() => {
-        if (!generationFinished) {
-          generationFinished = true
-          clearInterval(pollInterval)
-          setTaskStatus('Generation timed out. Check your selected provider dashboard before retrying.')
-          setIsGenerating(false)
-        }
-      }, 300000)
+      }
+      if (!generationFinished) throw new Error('Generation timed out after 3 hours. Check your provider dashboard before retrying.')
+      setIsGenerating(false)
 
     } catch (err: any) {
       setError(err.message || 'Failed to start video generation')
