@@ -88,11 +88,25 @@ export default function MovieStudioPage() {
         let finished = false
         for (let attempt = 0; attempt < 100; attempt++) {
           await wait(3000)
-          const statusResponse = await fetch(`/api/status/${encodeURIComponent(startData.taskId)}`, {
-            headers: { 'x-provider-key': provider.apiKey, 'x-provider-endpoint': provider.endpoint, 'x-provider-model': provider.model }
-          })
-          const statusData = await statusResponse.json()
-          if (!statusResponse.ok) throw new Error(statusData.message || 'Hindi makuha ang generation status.')
+          let statusResponse: Response
+          let statusData: any
+          try {
+            statusResponse = await fetch(`/api/status/${encodeURIComponent(startData.taskId)}`, {
+              headers: { 'x-provider-key': provider.apiKey, 'x-provider-endpoint': provider.endpoint, 'x-provider-model': provider.model }
+            })
+            statusData = await statusResponse.json().catch(() => ({}))
+          } catch {
+            setMessage(`Scene ${scene.id}: temporary network issue while checking status; retrying…`)
+            continue
+          }
+          if (!statusResponse.ok) {
+            const statusCode = statusResponse.status
+            if (statusCode >= 500 || statusCode === 429) {
+              setMessage(`Scene ${scene.id}: provider is temporarily unavailable; retrying…`)
+              continue
+            }
+            throw new Error(statusData.message || `Status check failed (HTTP ${statusCode}).`)
+          }
           const status = String(statusData.status || '').toUpperCase()
           if (['SUCCEEDED', 'SUCCESS', 'COMPLETE', 'COMPLETED'].includes(status)) {
             if (!statusData.videoUrl) throw new Error('Natapos ang task pero walang video URL sa provider response.')
