@@ -157,9 +157,12 @@ export default function Dashboard() {
       &lt;header className="bg-white shadow-sm border-b"&gt;
         &lt;div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4"&gt;
           &lt;div className="flex items-center justify-between"&gt;
+            &lt;div className="flex items-center gap-3"&gt;
+            &lt;Link href="/dashboard/providers" className="text-sm text-indigo-600 underline"&gt;Video Providers / BYOK&lt;/Link&gt;
             &lt;Link href="/" className="text-2xl font-bold text-indigo-60"&gt;
               🎬 AI Story Generator
             &lt;/Link&gt;
+            &lt;/div&gt;
             &lt;Link 
               href="/" 
               className="text-sm text-gray-600 hover:text-gray-900"
