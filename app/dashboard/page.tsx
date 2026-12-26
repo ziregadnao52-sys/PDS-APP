@@ -91,7 +91,7 @@ export default function Dashboard() {
     }
 
     const provider = await readActiveProvider()
-    if (!provider?.apiKey) { setError('Please add your video generation provider API key first.'); return }
+    if (!provider?.apiKey || !provider?.providerId) { setError('Please add your video generation provider API key first.'); return }
 
     setIsGenerating(true)
     setError(null)
@@ -103,7 +103,7 @@ export default function Dashboard() {
       const response = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, aspectRatio, ...(videoDuration ? { duration: Number(videoDuration) } : {}), provider: { apiKey: provider.apiKey, endpoint: provider.endpoint, model: provider.model } })
+        body: JSON.stringify({ prompt, aspectRatio, ...(videoDuration ? { duration: Number(videoDuration) } : {}), provider: { providerId: provider.providerId, apiKey: provider.apiKey } })
       })
 
       const data = await response.json()
@@ -122,7 +122,7 @@ export default function Dashboard() {
         await new Promise(resolve => setTimeout(resolve, 3000))
         try {
           const statusResponse = await fetch(`/api/status/${encodeURIComponent(data.taskId)}`, {
-            headers: { 'x-provider-key': provider.apiKey, 'x-provider-endpoint': provider.endpoint, 'x-provider-model': provider.model }
+            headers: { 'x-provider-key': provider.apiKey, 'x-provider-id': provider.providerId }
           })
           const statusData = await statusResponse.json().catch(() => ({}))
           if (!statusResponse.ok) {
