@@ -54,7 +54,7 @@ export default function VideoProvidersPage() {
     let safeEndpoint: URL
     try { safeEndpoint = new URL(endpoint.trim()) } catch { setStatus('Enter a valid HTTPS API endpoint.'); return }
     if (safeEndpoint.protocol !== 'https:' || safeEndpoint.username || safeEndpoint.password) { setStatus('Use a public HTTPS endpoint without embedded username or password.'); return }
-    const item: Provider = { id: crypto.randomUUID(), name: name.trim(), apiKey: apiKey.trim(), model: model.trim(), endpoint: safeEndpoint.toString().replace(/\\/$/, ''), active: providers.length === 0 }
+    const item: Provider = { id: crypto.randomUUID(), name: name.trim(), apiKey: apiKey.trim(), model: model.trim(), endpoint: safeEndpoint.toString(), active: providers.length === 0 }
     const next = [...providers, item]
     await encryptProviders(next); setProviders(next); if (item.active) setActiveId(item.id)
     setApiKey(''); setModel(''); setStatus('Provider saved in this browser session vault.')
