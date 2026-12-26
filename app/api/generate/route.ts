@@ -1,152 +1,42 @@
 import { NextRequest, NextResponse } from 'next/server'
-import RunwayML from '@runwayml/sdk'
 
-const runway = new RunwayML({
-  accessToken: process.env.RUNWAYML_API_SECRET,
-})
-
-// Content validation - reject explicit sexual content and graphic violence
-function validateContent(prompt: string): { valid: boolean; reason?: string } {
-  const lowerPrompt = prompt.toLowerCase()
-  
-  // Reject explicit sexual content
-  const sexualPatterns = [
-    'nude', 'naked', 'sex', 'explicit', 'erotic', 'pornographic',
-    'sexual', 'intimate', 'sensual', 'seductive'
-  ]
-  
-  // Reject graphic violence
-  const violencePatterns = [
-    'gore', 'graphic violence', 'blood', 'gory', 'brutal',
-    'violent death', 'mutilation', 'dismemberment'
-  ]
-  
-  for (const pattern of sexualPatterns) {
-    if (lowerPrompt.includes(pattern)) {
-      return { valid: false, reason: 'Content contains explicit sexual material. Please revise your prompt to maintain age-appropriate content.' }
-    }
-  }
-  
-  for (const pattern of violencePatterns) {
-    if (lowerPrompt.includes(pattern)) {
-      return { valid: false, reason: 'Content contains graphic violence. Please revise your prompt to maintain age-appropriate content.' }
-    }
-  }
-  
-  return { valid: true }
+function endpointUrl(value: unknown): URL | null {
+  if (typeof value !== 'string') return null
+  try {
+    const u = new URL(value)
+    const h = u.hostname.toLowerCase()
+    if (u.protocol !== 'https:' || u.username || u.password || h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal') ||
+      h === '127.0.0.1' || h === '::1' || /^10\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) return null
+    return u
+  } catch { return null }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    // Check if API key is configured
-    if (!process.env.RUNWAYML_API_SECRET) {
-      return NextResponse.json(
-        { 
-          error: 'Configuration error', 
-          message: 'RUNWAYML_API_SECRET environment variable is not set. Please configure your Runway API key in .env.local file.' 
-        },
-        { status: 500 }
-      )
-    }
-
     const body = await request.json()
     const { prompt, aspectRatio = '16:9', duration = 5 } = body
-
-    // Validate inputs
-    if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
-      return NextResponse.json(
-        { error: 'Invalid input', message: 'Prompt is required and must be a non-empty string.' },
-        { status: 400 }
-      )
-    }
-
-    if (prompt.length > 1000) {
-      return NextResponse.json(
-        { error: 'Invalid input', message: 'Prompt must be less than 1000 characters.' },
-        { status: 400 }
-      )
-    }
-
-    // Validate content safety
-    const contentCheck = validateContent(prompt)
-    if (!contentCheck.valid) {
-      return NextResponse.json(
-        { error: 'Content policy violation', message: contentCheck.reason },
-        { status: 400 }
-      )
-    }
-
-    // Validate aspect ratio
-    const validAspectRatios = ['16:9', '9:16', '1:1']
-    if (!validAspectRatios.includes(aspectRatio)) {
-      return NextResponse.json(
-        { error: 'Invalid input', message: 'Aspect ratio must be one of: 16:9, 9:16, 1:1' },
-        { status: 400 }
-      )
-    }
-
-    // Validate duration
-    if (duration !== 5 && duration !== 10) {
-      return NextResponse.json(
-        { error: 'Invalid input', message: 'Duration must be 5 or 10 seconds.' },
-        { status: 400 }
-      )
-    }
-
-    // Create video generation task using Runway SDK
-    const task = await runway.textToVideo.create({
-      model: 'gen3a_turbo',
-      promptText: prompt,
-      duration: duration,
-      ratio: aspectRatio,
+    const apiKey = typeof body.provider?.apiKey === 'string' ? body.provider.apiKey.trim() : ''
+    const model = typeof body.provider?.model === 'string' ? body.provider.model.trim() : ''
+    const endpoint = endpointUrl(body.provider?.endpoint)
+    if (!apiKey || !model || !endpoint) return NextResponse.json({ error: 'Provider required', message: 'Please add your video generation provider API key first.' }, { status: 400 })
+    if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 10000) return NextResponse.json({ error: 'Invalid prompt', message: 'Enter a story prompt of up to 10,000 characters.' }, { status: 400 })
+    if (!['16:9','9:16','1:1'].includes(aspectRatio)) return NextResponse.json({ error: 'Invalid aspect ratio' }, { status: 400 })
+    if (![5,10].includes(duration)) return NextResponse.json({ error: 'Invalid duration', message: 'This adapter currently supports 5- or 10-second clips per request.' }, { status: 400 })
+    const url = new URL(endpoint.toString())
+    url.pathname = url.pathname.replace(/\/$/, '') + '/v1/videos'
+    url.search = ''
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ model, prompt, duration, aspect_ratio: aspectRatio }),
+      cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(30000),
     })
-
-    return NextResponse.json({
-      taskId: task.id,
-      status: task.status,
-      message: 'Video generation started successfully.'
-    })
-
+    const result = await response.json().catch(() => ({}))
+    if (!response.ok) return NextResponse.json({ error: 'Provider error', message: result?.error?.message || result?.message || `Provider returned HTTP ${response.status}. This provider may not support the OpenAI-compatible /v1/videos API.` }, { status: response.status >= 400 && response.status < 600 ? response.status : 502 })
+    const taskId = result.id || result.task_id || result.data?.id
+    if (!taskId) return NextResponse.json({ error: 'Unsupported response', message: 'Provider response did not include a task ID.' }, { status: 502 })
+    return NextResponse.json({ taskId: String(taskId), status: result.status || 'queued', message: 'Video task submitted to your provider.' })
   } catch (error: any) {
-    console.error('Error in generate route:', error)
-    
-    // Handle specific Runway API errors
-    if (error?.status === 401 || error?.message?.includes('authentication')) {
-      return NextResponse.json(
-        { 
-          error: 'Authentication error', 
-          message: 'Invalid Runway API key. Please check your RUNWAYML_API_SECRET configuration.' 
-        },
-        { status: 401 }
-      )
-    }
-    
-    if (error?.status === 403) {
-      return NextResponse.json(
-        { 
-          error: 'Account error', 
-          message: 'Your Runway account may not have sufficient credits or permissions. Please check your Runway account status.' 
-        },
-        { status: 403 }
-      )
-    }
-
-    if (error?.status === 429) {
-      return NextResponse.json(
-        { 
-          error: 'Rate limit exceeded', 
-          message: 'Too many requests. Please try again later.' 
-        },
-        { status: 429 }
-      )
-    }
-
-    return NextResponse.json(
-      { 
-        error: 'Generation failed', 
-        message: error?.message || 'An unexpected error occurred while starting video generation.' 
-      },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Generation failed', message: error?.name === 'TimeoutError' ? 'Provider request timed out.' : 'Could not submit the generation request.' }, { status: 502 })
   }
 }
