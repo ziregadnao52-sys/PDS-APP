@@ -31,6 +31,7 @@ export default function MovieStudioPage() {
   const [style, setStyle] = useState('Cinematic')
   const [ratio, setRatio] = useState('16:9')
   const [count, setCount] = useState(3)
+  const [targetRuntime, setTargetRuntime] = useState('')
   const [scenes, setScenes] = useState<Scene[]>([])
   const [running, setRunning] = useState(false)
   const [message, setMessage] = useState('')
@@ -63,7 +64,8 @@ export default function MovieStudioPage() {
 
   async function generateAll() {
     if (!scenes.length) { setError('Gumawa muna ng scene plan.'); return }
-    const provider = await activeProvider()
+    let provider: any = null
+    try { provider = await activeProvider() } catch { setError('Hindi mabasa ang saved provider. I-open ulit ang Video Providers sa parehong browser tab at i-check ang active provider.'); return }
     if (!provider?.apiKey || !provider?.endpoint || !provider?.model) {
       setError('Walang active provider. I-set up muna sa Video Providers.')
       return
@@ -83,10 +85,10 @@ export default function MovieStudioPage() {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ prompt: scene.prompt, aspectRatio: ratio, duration: 5, provider: { apiKey: provider.apiKey, endpoint: provider.endpoint, model: provider.model } })
         })
-        const startData = await start.json()
+        const startData = await start.json().catch(() => ({}))
         if (!start.ok) throw new Error(startData.message || startData.error || 'Hindi nasimulan ang generation.')
         let finished = false
-        for (let attempt = 0; attempt < 100; attempt++) {
+        for (let attempt = 0; attempt < 3600; attempt++) {
           await wait(3000)
           let statusResponse: Response
           let statusData: any
@@ -116,7 +118,7 @@ export default function MovieStudioPage() {
           if (['FAILED', 'ERROR', 'CANCELED', 'CANCELLED'].includes(status)) throw new Error(statusData.failure || 'Nabigo ang scene.')
           setMessage(`Scene ${scene.id}/${scenes.length}: ${status || 'PROCESSING'} · ${completed} completed`)
         }
-        if (!finished) throw new Error('Nag-timeout ang scene matapos ang 5 minuto.')
+        if (!finished) throw new Error('Nag-timeout ang provider task matapos ang 3 oras. Maaari mong i-retry ang scene.')
       } catch (e: any) {
         setScenes(prev => prev.map(s => s.id === scene.id ? { ...s, status: 'failed', error: e?.message || 'Generation failed' } : s))
         setError(`Huminto sa scene ${scene.id}: ${e?.message || 'Generation failed'}. Maaari mong i-retry ang natitirang scenes sa susunod na run.`)
@@ -144,6 +146,7 @@ export default function MovieStudioPage() {
           <label className="text-sm">Visual style<select value={style} onChange={e => setStyle(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 p-3">{['Cinematic','Anime','Realistic','Fantasy','Noir','Cyberpunk','Watercolor'].map(x => <option key={x}>{x}</option>)}</select></label>
           <label className="text-sm">Aspect ratio<select value={ratio} onChange={e => setRatio(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 p-3"><option>16:9</option><option>9:16</option><option>1:1</option></select></label>
         </div>
+        <label className="block text-sm">Target movie runtime (optional, up to 180 minutes)<input type="number" min={1} max={180} value={targetRuntime} onChange={e => setTargetRuntime(e.target.value === '' ? '' : String(Math.max(1, Math.min(180, Number(e.target.value) || 1))))} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 p-3" placeholder="e.g. 90" /><span className="mt-1 block text-xs text-slate-400">Planning target only. Actual clip length is controlled by the connected provider.</span></label>
         <label className="block text-sm">Number of scenes (1–10)<input type="number" min={1} max={10} value={count} onChange={e => setCount(Math.max(1, Math.min(10, Number(e.target.value) || 1)))} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 p-3" /></label>
         <button onClick={planScenes} disabled={running} className="w-full rounded-lg bg-slate-700 px-4 py-3 font-semibold disabled:opacity-50">1. Create scene plan</button>
         <button onClick={generateAll} disabled={running || !scenes.length} className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold disabled:opacity-50">{running ? 'Generating scenes…' : '2. Generate all scene clips'}</button>
@@ -152,7 +155,7 @@ export default function MovieStudioPage() {
         {error && <p role="alert" className="rounded-lg border border-red-800 bg-red-950 p-3 text-sm text-red-200">{error}</p>}
       </section>
       <section className="space-y-4 lg:col-span-3">
-        <div><h2 className="text-lg font-semibold">Scene timeline</h2><p className="text-sm text-slate-400">Each scene is generated as a separate short clip using your active provider.</p></div>
+        <div><h2 className="text-lg font-semibold">Scene timeline</h2><p className="text-sm text-slate-400">Each scene is submitted separately. {targetRuntime ? `Target story runtime: ${targetRuntime} minutes.` : 'No overall runtime selected.'} A provider task may be polled for up to 3 hours.</p></div>
         {!scenes.length && <div className="rounded-xl border border-dashed border-slate-700 p-10 text-center text-slate-400">Your scene plan will appear here.</div>}
         {scenes.map(scene => <article key={scene.id} className="space-y-3 rounded-xl border border-slate-800 bg-slate-900 p-4">
           <div className="flex items-center justify-between gap-3"><h3 className="font-semibold">{scene.title}</h3><span className={`rounded-full px-2 py-1 text-xs ${scene.status === 'completed' ? 'bg-emerald-900 text-emerald-200' : scene.status === 'failed' ? 'bg-red-900 text-red-200' : scene.status === 'generating' ? 'bg-amber-900 text-amber-200' : 'bg-slate-800 text-slate-300'}`}>{scene.status}</span></div>
@@ -160,7 +163,7 @@ export default function MovieStudioPage() {
           {scene.error && <p className="text-sm text-red-300">{scene.error}</p>}
           {scene.videoUrl && <><video src={scene.videoUrl} controls playsInline className="w-full rounded-lg bg-black" /><a href={scene.videoUrl} target="_blank" rel="noreferrer" className="inline-block text-sm text-indigo-300 underline">Open / download scene {scene.id}</a></>}
         </article>)}
-        <p className="rounded-lg border border-amber-900 bg-amber-950/40 p-3 text-xs text-amber-200">Limitasyon: short clips lang ang bawat scene (5 seconds sa current adapter). Hindi pa pinagdudugtong bilang isang movie file; walang guaranteed character identity sa pagitan ng clips. Ang haba at gastos ay nakadepende sa provider. Hindi ito unlimited/free GPU generation.</p>
+        <p className="rounded-lg border border-amber-900 bg-amber-950/40 p-3 text-xs text-amber-200">Important: 3 hours is the maximum provider-task wait window, not a promise that one generated clip will be 3 hours long. The current adapter submits 5-second clips, does not stitch clips into one movie file, and cannot guarantee character identity across clips. The optional runtime is a planning target only. Actual clip limits, processing time, and costs depend on your provider.</p>
       </section>
     </div>
   </main>
