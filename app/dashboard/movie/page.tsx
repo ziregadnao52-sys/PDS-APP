@@ -71,6 +71,11 @@ export default function MovieStudioPage() {
     setRunning(true); setError('')
     let completed = 0
     for (const scene of scenes) {
+      // Keep successful clips intact when retrying after a later scene fails.
+      if (scene.status === 'completed' && scene.videoUrl) {
+        completed++
+        continue
+      }
       setScenes(prev => prev.map(s => s.id === scene.id ? { ...s, status: 'generating', error: undefined } : s))
       setMessage(`Generating scene ${scene.id} of ${scenes.length}...`)
       try {
