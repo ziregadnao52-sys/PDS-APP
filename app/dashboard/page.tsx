@@ -159,6 +159,7 @@ export default function Dashboard() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
             <Link href="/dashboard/providers" className="text-sm text-indigo-600 underline">Video Providers / BYOK</Link>
+            <Link href="/dashboard/movie" className="text-sm text-indigo-600 underline">Movie Studio</Link>
             <Link href="/" className="text-2xl font-bold text-indigo-60">
               🎬 AI Story Generator
             </Link>
