@@ -3,6 +3,22 @@
 import { useState } from 'react'
 import Link from 'next/link'
 
+const PROVIDER_STORAGE = 'storyforge-provider-vault-v1'
+const PROVIDER_KEY_STORAGE = 'storyforge-provider-vault-key-v1'
+async function readActiveProvider(): Promise<any | null> {
+  const packedText = localStorage.getItem(PROVIDER_STORAGE)
+  const raw = sessionStorage.getItem(PROVIDER_KEY_STORAGE)
+  if (!packedText || !raw) return null
+  try {
+    const bytes = new Uint8Array(raw.match(/.{2}/g)!.map(x => parseInt(x, 16)))
+    const key = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt'])
+    const packed = Uint8Array.from(atob(packedText), c => c.charCodeAt(0))
+    const clear = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: packed.slice(0, 12) }, key, packed.slice(12))
+    const items = JSON.parse(new TextDecoder().decode(clear))
+    return items.find((p: any) => p.active) || null
+  } catch { return null }
+}
+
 const GENRES = [
   { value: 'fantasy', label: 'Fantasy', emoji: '🐉' },
   { value: 'sci-fi', label: 'Sci-Fi', emoji: '🚀' },
@@ -73,6 +89,9 @@ export default function Dashboard() {
       return
     }
 
+    const provider = await readActiveProvider()
+    if (!provider?.apiKey) { setError('Please add your video generation provider API key first.'); return }
+
     setIsGenerating(true)
     setError(null)
     setTaskStatus('Starting generation...')
@@ -83,7 +102,7 @@ export default function Dashboard() {
       const response = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, aspectRatio, duration: 5 })
+        body: JSON.stringify({ prompt, aspectRatio, duration: 5, provider: { apiKey: provider.apiKey, endpoint: provider.endpoint, model: provider.model } })
       })
 
       const data = await response.json()
@@ -98,7 +117,7 @@ export default function Dashboard() {
       // Poll for status
       const pollInterval = setInterval(async () =&gt; {
         try {
-          const statusResponse = await fetch(`/api/status/${data.taskId}`)
+          const statusResponse = await fetch(`/api/status/${data.taskId}`, { headers: { 'x-provider-key': provider.apiKey, 'x-provider-endpoint': provider.endpoint, 'x-provider-model': provider.model } })
           const statusData = await statusResponse.json()
 
           setTaskStatus(`Status: ${statusData.status}`)
@@ -378,17 +397,17 @@ export default function Dashboard() {
 
             {/* Info Card */}
             &lt;div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4"&gt;
-              &lt;h3 className="font-semibold text-indigo-900 mb-2"&gt;💡 Need a Runway API Key?&lt;/h3&gt;
+              &lt;h3 className="font-semibold text-indigo-900 mb-2"&gt;💡 Connect your video provider&lt;/h3&gt;
               &lt;p className="text-sm text-indigo-800 mb-2"&gt;
-                Video generation requires a valid Runway Dev API key.
+                Add your own supported video API key in Video Providers. The current adapter supports OpenAI-compatible video endpoints.
               &lt;/p&gt;
               &lt;a
-                href="https://dev.runwayml.com/"
+                href="/dashboard/providers"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm text-indigo-600 hover:underline font-medium"
               &gt;
-                Get your API key →
+                Configure Video Provider →
               &lt;/a&gt;
             &lt;/div&gt;
           &lt;/div&gt;
