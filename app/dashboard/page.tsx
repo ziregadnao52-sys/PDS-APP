@@ -117,6 +117,7 @@ export default function Dashboard() {
 
       // Poll sequentially to avoid overlapping requests. Keep the task alive for up to 3 hours.
       let generationFinished = false
+      let fatalPollError: string | null = null
       for (let attempt = 0; attempt < 3600; attempt++) {
         await new Promise(resolve => setTimeout(resolve, 3000))
         try {
@@ -129,26 +130,29 @@ export default function Dashboard() {
               setTaskStatus(`Provider temporarily unavailable (HTTP ${statusResponse.status}); retrying…`)
               continue
             }
-            throw new Error(statusData.message || `Status check failed (HTTP ${statusResponse.status}).`)
+            fatalPollError = statusData.message || `Status check failed (HTTP ${statusResponse.status}).`
+            generationFinished = true
+            break
           }
           const normalizedStatus = String(statusData.status || '').toUpperCase()
           setTaskStatus(`Status: ${normalizedStatus || 'PROCESSING'}`)
           if (['SUCCEEDED', 'SUCCESS', 'COMPLETE', 'COMPLETED'].includes(normalizedStatus)) {
             generationFinished = true
-            if (!statusData.videoUrl) throw new Error('Generation completed, but the provider did not return a video URL.')
-            setVideoUrl(statusData.videoUrl)
+            if (!statusData.videoUrl) fatalPollError = 'Generation completed, but the provider did not return a video URL.'
+            else setVideoUrl(statusData.videoUrl)
             setTaskStatus('Video generation complete!')
             break
           }
           if (['FAILED', 'ERROR', 'CANCELED', 'CANCELLED'].includes(normalizedStatus)) {
             generationFinished = true
-            throw new Error(statusData.failure || 'Generation failed')
+            fatalPollError = statusData.failure || 'Generation failed'
+            break
           }
         } catch (pollError: any) {
-          if (pollError?.message?.includes('Generation failed') || pollError?.message?.includes('did not return a video URL')) throw pollError
-          setTaskStatus(pollError?.message || 'Temporary status check error; retrying…')
+          setTaskStatus(pollError?.message || 'Temporary network error; retrying…')
         }
       }
+      if (fatalPollError) throw new Error(fatalPollError)
       if (!generationFinished) throw new Error('Generation timed out after 3 hours. Check your provider dashboard before retrying.')
       setIsGenerating(false)
 
