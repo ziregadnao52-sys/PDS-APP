@@ -34,7 +34,8 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     if (!response.ok) return NextResponse.json({ error: 'Status check failed', message: data?.message || data?.detail || `Provider returned HTTP ${response.status}.` }, { status: response.status })
     const rawStatus = String(data.status || data.state || 'processing').toLowerCase()
     const status = ['succeeded','success','complete','completed'].includes(rawStatus) ? 'COMPLETED' : ['failed','error','canceled','cancelled'].includes(rawStatus) ? 'FAILED' : rawStatus.toUpperCase()
-    const videoUrl = data.output?.[0] || data.output?.[0]?.url || data.output?.video?.url || data.video?.url || data.video_url || data.url || null
+    const firstOutput = data.output?.[0]
+    const videoUrl = (typeof firstOutput === 'string' ? firstOutput : firstOutput?.url) || data.output?.video?.url || data.video?.url || data.video_url || data.url || null
     return NextResponse.json({ taskId: params.id, status, videoUrl, failure: data.failure_reason || data.failure || data.error?.message || null })
   } catch (error: any) {
     return NextResponse.json({ error: 'Status check failed', message: error?.name === 'TimeoutError' ? 'Status request timed out.' : 'Could not check this task with the selected provider.' }, { status: 502 })
