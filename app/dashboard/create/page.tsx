@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import BottomNav from '../bottom-nav'
 
@@ -62,6 +62,8 @@ export default function Dashboard() {
   const [taskStatus, setTaskStatus] = useState<string>('')
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => { try { const prefs = JSON.parse(localStorage.getItem('storyforge-video-preferences-v1') || '{}'); if (['16:9','9:16','1:1'].includes(prefs.ratio)) setAspectRatio(prefs.ratio) } catch {} }, [])
 
   const generateStoryboard = () => {
     const cards: StoryboardCard[] = []
