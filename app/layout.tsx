@@ -5,8 +5,8 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'AI Story & Cinematic Video Generator',
-  description: 'Create engaging stories, screenplays, storyboards, and cinematic videos with AI-powered tools',
+  title: 'StoryForge AI Studio — Cinematic Story & Movie Creator',
+  description: 'A cinematic AI studio for stories, screenplays, storyboards, and AI-generated movie scenes',
 }
 
 export default function RootLayout({
