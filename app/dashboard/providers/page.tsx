@@ -11,7 +11,7 @@ const CATALOG: { id: ProviderId; name: string; detail: string; supported: boolea
   { id: 'runway', name: 'Runway', detail: 'Gen-4.5 video API', supported: true },
   { id: 'luma', name: 'Luma AI', detail: 'Dream Machine video API', supported: true },
   { id: 'fal', name: 'fal.ai', detail: 'Hosted video models / Wan', supported: true },
-  { id: 'replicate', name: 'Replicate', detail: 'Model hosting and inference', supported: false },
+  { id: 'replicate', name: 'Replicate', detail: 'Seedance 2.6 video generation via Replicate API', supported: true },
   { id: 'kling', name: 'Kling AI', detail: 'AI video generation', supported: false },
   { id: 'pika', name: 'Pika', detail: 'AI video generation', supported: false },
   { id: 'hailuo', name: 'Hailuo AI', detail: 'MiniMax video generation', supported: false },
