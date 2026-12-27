@@ -104,3 +104,8 @@ a.sf-setting-row{color:inherit;text-decoration:none}
   scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom));
 }
 html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+
+
+/* Fixed-nav containing-block correction: the shell entrance animation applies transform:translateY(0), which can trap fixed descendants inside the scrolling shell on mobile browsers. */
+.sf-shell{animation:none!important;transform:none!important}
+.sf-bottom-nav{position:fixed!important;inset:auto 0 0 0!important;z-index:9999!important;display:flex!important;min-height:76px!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
