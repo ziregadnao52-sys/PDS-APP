@@ -161,24 +161,26 @@ const samples:VideoItem[]=[
 const pureAiSamples=samples.filter(v=>!['collection-rakuma','collection-mothers-monster','ai-garden-bowen-jin','ai-phil-going-up'].includes(v.id));
 function posterFor(v:VideoItem){
   // Prefer a creator-provided thumbnail; otherwise derive one from the official player URL.
-  if(/^https?:\\/\\//i.test(v.poster))return v.poster;
+  if(v.poster.startsWith('https://')||v.poster.startsWith('http://'))return v.poster;
   try{
     const u=new URL(v.embedUrl||v.videoUrl);
-    const yt=u.hostname.toLowerCase().includes('youtube.com')||u.hostname.toLowerCase()==='youtu.be';
-    if(yt){
-      const id=u.hostname.toLowerCase()==='youtu.be'?u.pathname.split('/').filter(Boolean)[0]:u.pathname.match(/\\/embed\\/([^/?]+)/)?.[1]||u.searchParams.get('v');
+    const host=u.hostname.toLowerCase();
+    const parts=u.pathname.split('/').filter(Boolean);
+    if(host.includes('youtube.com')||host==='youtu.be'){
+      const id=host==='youtu.be'?parts[0]:(parts[0]==='embed'?parts[1]:u.searchParams.get('v'));
       if(id)return 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
     }
-    if(u.hostname.toLowerCase().includes('vimeo.com')){
-      const id=u.pathname.match(/\\/video\\/(\\d+)/)?.[1]||u.pathname.match(/\\/(\\d+)/)?.[1];
-      if(id)return 'https://vumbnail.com/'+id+'.jpg';
+    if(host.includes('vimeo.com')){
+      const id=parts[0]==='video'?parts[1]:parts[0];
+      if(id&&/^\\d+$/.test(id))return 'https://vumbnail.com/'+id+'.jpg';
     }
   }catch{}
   return '';
 }
 function displayTitle(v:VideoItem){
   // TYO is the collection label, not part of every individual film title.
-  return v.episode?.includes('TOKYO STORIES')?v.title.replace(/^TOKYO\\s+/i,''):v.title;
+  return v.episode?.includes('TOKYO STORIES')&&v.title.toUpperCase().startsWith('TOKYO ')
+    ?v.title.slice(6):v.title;
 }
 
 function openDB():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('uploads'))req.result.createObjectStore('uploads',{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
