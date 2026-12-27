@@ -1,0 +1,444 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+
+const PROVIDER_STORAGE = 'storyforge-provider-vault-v1'
+const PROVIDER_KEY_STORAGE = 'storyforge-provider-vault-key-v1'
+async function readActiveProvider(): Promise<any | null> {
+  const packedText = localStorage.getItem(PROVIDER_STORAGE)
+  const raw = sessionStorage.getItem(PROVIDER_KEY_STORAGE)
+  if (!packedText || !raw) return null
+  try {
+    const bytes = new Uint8Array(raw.match(/.{2}/g)!.map(x => parseInt(x, 16)))
+    const key = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt'])
+    const packed = Uint8Array.from(atob(packedText), c => c.charCodeAt(0))
+    const clear = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: packed.slice(0, 12) }, key, packed.slice(12))
+    const items = JSON.parse(new TextDecoder().decode(clear))
+    return items.find((p: any) => p.active) || null
+  } catch { return null }
+}
+
+const GENRES = [
+  { value: 'fantasy', label: 'Fantasy', emoji: '🐉' },
+  { value: 'sci-fi', label: 'Sci-Fi', emoji: '🚀' },
+  { value: 'mystery', label: 'Mystery', emoji: '🔍' },
+  { value: 'romance', label: 'Romance', emoji: '💕' },
+  { value: 'thriller', label: 'Thriller', emoji: '😨' },
+  { value: 'comedy', label: 'Comedy', emoji: '😂' },
+  { value: 'drama', label: 'Drama', emoji: '🎭' },
+  { value: 'adventure', label: 'Adventure', emoji: '🗺️' },
+  { value: 'horror', label: 'Horror', emoji: '👻' },
+  { value: 'historical', label: 'Historical', emoji: '🏛️' },
+]
+
+const VISUAL_STYLES = [
+  'Cinematic', 'Anime', 'Realistic', 'Watercolor', 'Oil Painting',
+  'Cyberpunk', 'Vintage', 'Minimalist', 'Surreal', 'Noir'
+]
+
+interface StoryboardCard {
+  id: string
+  sceneNumber: number
+  title: string
+  description: string
+  status: 'pending' | 'generating' | 'completed' | 'failed'
+}
+
+export default function Dashboard() {
+  const [genre, setGenre] = useState('fantasy')
+  const [title, setTitle] = useState('')
+  const [storyIdea, setStoryIdea] = useState('')
+  const [characters, setCharacters] = useState('')
+  const [visualStyle, setVisualStyle] = useState('Cinematic')
+  const [aspectRatio, setAspectRatio] = useState('16:9')
+  const [sceneCount, setSceneCount] = useState(3)
+  const [videoDuration, setVideoDuration] = useState('')
+  const [storyboardCards, setStoryboardCards] = useState<StoryboardCard[]>([])
+  const [screenplay, setScreenplay] = useState('')
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [taskId, setTaskId] = useState<string | null>(null)
+  const [taskStatus, setTaskStatus] = useState<string>('')
+  const [videoUrl, setVideoUrl] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const generateStoryboard = () => {
+    const cards: StoryboardCard[] = []
+    for (let i = 1; i <= sceneCount; i++) {
+      cards.push({
+        id: `scene-${i}`,
+        sceneNumber: i,
+        title: `Scene ${i}`,
+        description: `${genre} scene ${i} - ${storyIdea || 'Your story unfolds here'}`,
+        status: 'pending'
+      })
+    }
+    setStoryboardCards(cards)
+    
+    // Generate sample screenplay
+    let script = `SCREENPLAY: ${title || 'Untitled'}\n\nGenre: ${genre}\nVisual Style: ${visualStyle}\n\nFADE IN:\n\n`
+    for (let i = 1; i <= sceneCount; i++) {
+      script += `\nSCENE ${i}\n${storyIdea || 'Your story begins...'}\n\n`
+    }
+    script += '\nFADE OUT.'
+    setScreenplay(script)
+  }
+
+  const handleGenerateVideo = async () => {
+    if (!storyIdea.trim()) {
+      setError('Please enter a story idea')
+      return
+    }
+
+    const provider = await readActiveProvider()
+    if (!provider?.apiKey || !provider?.providerId) { setError('Please add your video generation provider API key first.'); return }
+
+    setIsGenerating(true)
+    setError(null)
+    setTaskStatus('Starting generation...')
+
+    try {
+      const prompt = `${title || 'Untitled'} - ${genre} genre. ${storyIdea}. Characters: ${characters || 'Various characters'}. Style: ${visualStyle}.`
+      
+      const response = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt, aspectRatio, ...(videoDuration ? { duration: Number(videoDuration) } : {}), provider: { providerId: provider.providerId, apiKey: provider.apiKey } })
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || data.error || 'Generation failed')
+      }
+
+      setTaskId(data.taskId)
+      setTaskStatus('Task created. Polling for status...')
+
+      // Poll sequentially to avoid overlapping requests. Keep the task alive for up to 3 hours.
+      let generationFinished = false
+      let fatalPollError: string | null = null
+      for (let attempt = 0; attempt < 3600; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 3000))
+        try {
+          const statusResponse = await fetch(`/api/status/${encodeURIComponent(data.taskId)}`, {
+            headers: { 'x-provider-key': provider.apiKey, 'x-provider-id': provider.providerId }
+          })
+          const statusData = await statusResponse.json().catch(() => ({}))
+          if (!statusResponse.ok) {
+            if (statusResponse.status === 429 || statusResponse.status >= 500) {
+              setTaskStatus(`Provider temporarily unavailable (HTTP ${statusResponse.status}); retrying…`)
+              continue
+            }
+            fatalPollError = statusData.message || `Status check failed (HTTP ${statusResponse.status}).`
+            generationFinished = true
+            break
+          }
+          const normalizedStatus = String(statusData.status || '').toUpperCase()
+          setTaskStatus(`Status: ${normalizedStatus || 'PROCESSING'}`)
+          if (['SUCCEEDED', 'SUCCESS', 'COMPLETE', 'COMPLETED'].includes(normalizedStatus)) {
+            generationFinished = true
+            if (!statusData.videoUrl) fatalPollError = 'Generation completed, but the provider did not return a video URL.'
+            else setVideoUrl(statusData.videoUrl)
+            try {
+              const saved = JSON.parse(localStorage.getItem('storyforge-generated-videos-v1') || '[]')
+              saved.unshift({ id: data.taskId, title: title || 'Untitled story', genre, videoUrl: statusData.videoUrl, createdAt: new Date().toISOString(), label: 'Generated video' })
+              localStorage.setItem('storyforge-generated-videos-v1', JSON.stringify(saved.slice(0, 100)))
+            } catch {}
+            setTaskStatus('Video generation complete!')
+            break
+          }
+          if (['FAILED', 'ERROR', 'CANCELED', 'CANCELLED'].includes(normalizedStatus)) {
+            generationFinished = true
+            fatalPollError = statusData.failure || 'Generation failed'
+            break
+          }
+        } catch (pollError: any) {
+          setTaskStatus(pollError?.message || 'Temporary network error; retrying…')
+        }
+      }
+      if (fatalPollError) throw new Error(fatalPollError)
+      if (!generationFinished) throw new Error('Generation timed out after 3 hours. Check your provider dashboard before retrying.')
+      setIsGenerating(false)
+
+    } catch (err: any) {
+      setError(err.message || 'Failed to start video generation')
+      setIsGenerating(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+      <header className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center gap-3">
+            <Link href="/dashboard/providers" className="text-sm text-indigo-600 underline">Video Providers / BYOK</Link>
+            <Link href="/dashboard/movie" className="text-sm text-indigo-600 underline">Movie Studio</Link>
+            <Link href="/dashboard" className="text-xl font-bold text-indigo-600 sm:text-2xl">
+              🎬 StoryForge Creator
+            </Link>
+            </div>
+            <Link 
+              href="/" 
+              className="text-sm text-gray-600 hover:text-gray-900"
+            >
+              ← Home
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          {/* Left Column - Story Configuration */}
+          <div className="lg:col-span-2 space-y-6">
+            
+            {/* Story Basics */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold mb-4">Story Details</h2>
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Title
+                  </label>
+                  <input
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Enter your story title"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Genre
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    {GENRES.map((g) => (
+                      <button
+                        key={g.value}
+                        onClick={() => setGenre(g.value)}
+                        className={`px-3 py-2 rounded-md text-sm font-medium transition ${
+                          genre === g.value
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
+                      >
+                        {g.emoji} {g.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Story Idea
+                  </label>
+                  <textarea
+                    value={storyIdea}
+                    onChange={(e) => setStoryIdea(e.target.value)}
+                    placeholder="Describe your story idea..."
+                    rows={4}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Characters (optional)
+                  </label>
+                  <textarea
+                    value={characters}
+                    onChange={(e) => setCharacters(e.target.value)}
+                    placeholder="List your main characters..."
+                    rows={3}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Visual Settings */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold mb-4">Visual Settings</h2>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Visual Style
+                  </label>
+                  <select
+                    value={visualStyle}
+                    onChange={(e) => setVisualStyle(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    {VISUAL_STYLES.map((style) => (
+                      <option key={style} value={style}>{style}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Aspect Ratio
+                  </label>
+                  <select
+                    value={aspectRatio}
+                    onChange={(e) => setAspectRatio(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <option value="16:9">16:9 (Landscape)</option>
+                    <option value="9:16">9:16 (Portrait)</option>
+                    <option value="1:1">1:1 (Square)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Scene Count
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="10"
+                    value={sceneCount}
+                    onChange={(e) => setSceneCount(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Video duration per clip</label>
+                <select value={videoDuration} onChange={e => setVideoDuration(e.target.value)} className="w-full rounded-md border border-gray-300 px-3 py-2">
+                  <option value="">Provider default (5 seconds)</option><option value="5">5 seconds</option><option value="10">10 seconds</option>
+                </select>
+                <p className="mt-1 text-xs text-gray-500">Built-in provider adapters currently support 5- or 10-second clips.</p>
+              </div>
+              <button
+                onClick={generateStoryboard}
+                className="mt-4 w-full sm:w-auto px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition"
+              >
+                Generate Storyboard
+              </button>
+            </div>
+
+            {/* Storyboard Cards */}
+            {storyboardCards.length > 0 && (
+              <div className="bg-white rounded-lg shadow p-6">
+                <h2 className="text-xl font-semibold mb-4">Storyboard</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {storyboardCards.map((card) => (
+                    <div
+                      key={card.id}
+                      className="border rounded-lg p-4 hover:shadow-md transition"
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-semibold text-indigo-600">
+                          {card.title}
+                        </span>
+                        <span className={`text-xs px-2 py-1 rounded ${
+                          card.status === 'completed' ? 'bg-green-100 text-green-800' :
+                          card.status === 'generating' ? 'bg-yellow-100 text-yellow-800' :
+                          card.status === 'failed' ? 'bg-red-100 text-red-800' :
+                          'bg-gray-100 text-gray-800'
+                        }`}>
+                          {card.status}
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600">{card.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Screenplay Panel */}
+            {screenplay && (
+              <div className="bg-white rounded-lg shadow p-6">
+                <h2 className="text-xl font-semibold mb-4">Screenplay</h2>
+                <pre className="bg-gray-50 p-4 rounded-md text-sm overflow-x-auto whitespace-pre-wrap">
+                  {screenplay}
+                </pre>
+              </div>
+            )}
+          </div>
+
+          {/* Right Column - Generation & Preview */}
+          <div className="space-y-6">
+            
+            {/* Generate Video */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold mb-4">Generate Video</h2>
+              
+              <button
+                onClick={handleGenerateVideo}
+                disabled={isGenerating || !storyIdea.trim()}
+                className="w-full px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-md hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition font-semibold"
+              >
+                {isGenerating ? '⏳ Generating...' : '🎥 Generate Video'}
+              </button>
+
+              {error && (
+                <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-md">
+                  <p className="text-sm text-red-800">{error}</p>
+                </div>
+              )}
+
+              {taskStatus && (
+                <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
+                  <p className="text-sm text-blue-800">{taskStatus}</p>
+                  {taskId && (
+                    <p className="text-xs text-blue-600 mt-1">Task ID: {taskId}</p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Video Preview */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold mb-4">Video Preview</h2>
+              
+              {videoUrl ? (
+                <div className="aspect-video bg-black rounded-md overflow-hidden">
+                  <video
+                    src={videoUrl}
+                    controls
+                    className="w-full h-full"
+                  />
+                </div>
+              ) : (
+                <div className="aspect-video bg-gray-100 rounded-md flex items-center justify-center">
+                  <div className="text-center text-gray-400">
+                    <p className="text-4xl mb-2">🎬</p>
+                    <p className="text-sm">Your video will appear here</p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Info Card */}
+            <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
+              <h3 className="font-semibold text-indigo-900 mb-2">💡 Connect your video provider</h3>
+              <p className="text-sm text-indigo-800 mb-2">
+                Add your own supported video API key in Video Providers. The current adapter supports OpenAI-compatible video endpoints.
+              </p>
+              <a
+                href="/dashboard/providers"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-indigo-600 hover:underline font-medium"
+              >
+                Configure Video Provider →
+              </a>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  )
+}
