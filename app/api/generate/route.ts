@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     } else {
       url = 'https://queue.fal.run/alibaba/wan-3.0/text-to-video'
       headers = { ...headers, Authorization: `Key ${apiKey}` }
-      payload = { prompt, resolution: '720p', duration, audio: false, aspect_ratio: aspectRatio }
+      payload = { prompt, resolution: '720p', duration, audio: true, aspect_ratio: aspectRatio }
     }
     const response = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(30000) })
     const result = await response.json().catch(() => ({}))
