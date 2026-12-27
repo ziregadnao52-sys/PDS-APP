@@ -62,8 +62,55 @@ export default function Dashboard() {
   const [taskStatus, setTaskStatus] = useState<string>('')
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [textApiKey, setTextApiKey] = useState('')
+  const [textApiBase, setTextApiBase] = useState('https://api.openai.com/v1')
+  const [textModel, setTextModel] = useState('gpt-4o-mini')
+  const [isGeneratingStory, setIsGeneratingStory] = useState(false)
+  const [storyMessage, setStoryMessage] = useState('')
 
   useEffect(() => { try { const prefs = JSON.parse(localStorage.getItem('storyforge-video-preferences-v1') || '{}'); if (['16:9','9:16','1:1'].includes(prefs.ratio)) setAspectRatio(prefs.ratio) } catch {} }, [])
+
+  const generateAiScreenplay = async () => {
+    if (!storyIdea.trim()) { setError('Please enter a story idea first.'); return }
+    if (!textApiKey.trim() || !textModel.trim() || !textApiBase.trim()) {
+      setError('Add a compatible text-AI endpoint, model, and API key in the Text AI section.')
+      return
+    }
+    setIsGeneratingStory(true)
+    setError(null)
+    setStoryMessage('Generating screenplay and scene prompts…')
+    try {
+      const response = await fetch('/api/story', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint: textApiBase, model: textModel, apiKey: textApiKey,
+          title, genre, idea: storyIdea, characters, visualStyle, sceneCount
+        })
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.message || data.error || 'Story generation failed.')
+      const story = data.story
+      setTitle(story.title || title)
+      setScreenplay(story.screenplay || '')
+      setStoryboardCards((story.scenes || []).map((scene: any, index: number) => ({
+        id: 'ai-scene-' + (index + 1),
+        sceneNumber: index + 1,
+        title: scene.title || 'Scene ' + (index + 1),
+        description: [scene.description, scene.visualPrompt, scene.camera, scene.dialogue].filter(Boolean).join(' — '),
+        status: 'pending' as const
+      })))
+      if (Array.isArray(story.characters) && story.characters.length) {
+        setCharacters(story.characters.map((character: any) => character.name + ': ' + character.description).join('\n'))
+      }
+      setStoryMessage('AI screenplay and scene prompts generated. Review them before video rendering.')
+    } catch (err) {
+      setStoryMessage('')
+      setError(err instanceof Error ? err.message : 'Unable to generate the screenplay.')
+    } finally {
+      setIsGeneratingStory(false)
+    }
+  }
 
   const generateStoryboard = () => {
     const cards: StoryboardCard[] = []
@@ -265,6 +312,31 @@ export default function Dashboard() {
                     rows={3}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
+                </div>
+
+                <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-4 space-y-3">
+                  <div>
+                    <h3 className="font-semibold text-gray-900">Text AI — real screenplay generation</h3>
+                    <p className="text-xs text-gray-600 mt-1">OpenAI-compatible chat-completions endpoint. Your key is sent only for this request and is not saved by this app.</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">API Endpoint</label>
+                    <input value={textApiBase} onChange={(e) => setTextApiBase(e.target.value)} placeholder="https://api.openai.com/v1" className="w-full px-3 py-2 border border-gray-300 rounded-md" />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Model</label>
+                      <input value={textModel} onChange={(e) => setTextModel(e.target.value)} placeholder="gpt-4o-mini" className="w-full px-3 py-2 border border-gray-300 rounded-md" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">API Key (not saved)</label>
+                      <input type="password" autoComplete="off" value={textApiKey} onChange={(e) => setTextApiKey(e.target.value)} placeholder="Enter your text AI key" className="w-full px-3 py-2 border border-gray-300 rounded-md" />
+                    </div>
+                  </div>
+                  <button type="button" onClick={generateAiScreenplay} disabled={isGeneratingStory} className="w-full rounded-md bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
+                    {isGeneratingStory ? 'Generating AI screenplay…' : 'Generate AI Screenplay + Scene Prompts'}
+                  </button>
+                  {storyMessage && <p role="status" className="text-sm text-gray-700">{storyMessage}</p>}
                 </div>
               </div>
             </div>
