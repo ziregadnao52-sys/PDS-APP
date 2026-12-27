@@ -168,7 +168,7 @@ export default function MovieStudioPage() {
     setMessage(`Tapos ang run: ${completed} sa ${scenes.length} scenes ang successful. I-download ang clips sa ibaba.`)
   }
 
-  return <main className="min-h-screen bg-slate-950 text-slate-100">
+  return <main className="sf-movie-page min-h-screen bg-slate-950 text-slate-100">
     <header className="border-b border-slate-800 px-4 py-4">
       <div className="mx-auto flex max-w-5xl items-center justify-between">
         <div><p className="text-xl font-bold">🎬 StoryForge Movie Studio</p><p className="text-xs text-slate-400">Scene-by-scene video generation</p></div>
