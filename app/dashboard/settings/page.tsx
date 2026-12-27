@@ -1,7 +1,8 @@
 'use client'
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
 import Link from 'next/link'
 import BottomNav from '../bottom-nav'
+const PREFS_KEY='storyforge-video-preferences-v1'
 const topics=[
 {q:'How do I create a story?',a:'Open Home and tap Create Story. Add a title, choose a genre, describe your idea and characters, then generate a storyboard. Continue to video generation when a supported provider is active.'},
 {q:'How do I generate videos?',a:'Connect and activate a supported provider in Provider API Keys. In Creator or Movie Studio, enter your prompt, choose aspect ratio and clip duration, then start generation. Provider limits, availability and charges apply.'},
@@ -11,7 +12,9 @@ const topics=[
 ]
 export default function SettingsPage(){
  const [open,setOpen]=useState(-1),[question,setQuestion]=useState(''),[answer,setAnswer]=useState('')
- const [ratio,setRatio]=useState('16:9'),[quality,setQuality]=useState('720p'),[notifications,setNotifications]=useState(true)
+ const [ratio,setRatio]=useState('16:9'),[quality,setQuality]=useState('720p'),[notifications,setNotifications]=useState(true),[prefsLoaded,setPrefsLoaded]=useState(false)
+ useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem(PREFS_KEY)||'{}');if(['16:9','9:16','1:1'].includes(saved.ratio))setRatio(saved.ratio);if(['720p','1080p','4K'].includes(saved.quality))setQuality(saved.quality);if(typeof saved.notifications==='boolean')setNotifications(saved.notifications)}catch{}setPrefsLoaded(true)},[])
+ useEffect(()=>{if(!prefsLoaded)return;try{localStorage.setItem(PREFS_KEY,JSON.stringify({ratio,quality,notifications}))}catch{}},[prefsLoaded,ratio,quality,notifications])
  function ask(){const q=question.toLowerCase();const found=topics.find(t=>q&&t.q.toLowerCase().split(' ').some(w=>w.length>3&&q.includes(w)));setAnswer(found?.a||'I can help with story creation, video generation, API key setup, episode planning, and downloading clips. Choose a help topic below for step-by-step guidance.')}
  return <main className="sf-shell"><header className="sf-topbar"><Link href="/dashboard" className="sf-brand"><span className="sf-brand-mark">S</span><span>STORYFORGE <i>SETTINGS</i></span></Link><span className="sf-top-label">CONTROL ROOM</span></header><div className="sf-content sf-settings-content"><section className="sf-page-intro"><span className="sf-kicker">MAKE IT YOURS</span><h1>Studio <em>settings.</em></h1><p>Your account, creative tools, and preferences.</p></section>
  <section className="sf-settings-list">{[['✧','Community Guidelines','Safe, respectful and original storytelling.'],['◉','Account','Account details and session information.'],['⌘','Provider API Keys','Connect your video generation services.'],['▧','Video Preferences','Set your default video format and quality.'],['♢','Notifications','Manage app notification preferences.']].map(([icon,title,desc])=><div className="sf-setting-row" key={title}><span className="sf-setting-icon">{icon}</span><div className="sf-setting-copy"><b>{title}</b><small>{desc}</small></div>{title==='Provider API Keys'?<Link href="/dashboard/providers" className="sf-setting-action">OPEN ↗</Link>:<span className="sf-setting-arrow">›</span>}</div>)}</section>
