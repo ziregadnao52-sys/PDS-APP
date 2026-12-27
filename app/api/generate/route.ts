@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     } else if (providerId === 'luma') {
       url = 'https://api.lumalabs.ai/dream-machine/v1/generations/video'
       headers = { ...headers, Authorization: `Bearer ${apiKey}` }
-      payload = { model: 'ray-2', generation_type: 'video', prompt, aspect_ratio: aspectRatio, resolution: '720p', duration: `${duration}s` }
+      payload = { model: 'ray-2', generation_type: 'video', prompt, aspect_ratio: aspectRatio, resolution: '720p', duration: duration === 10 ? '9s' : '5s' }
     } else {
       url = 'https://queue.fal.run/alibaba/wan-3.0/text-to-video'
       headers = { ...headers, Authorization: `Key ${apiKey}` }
