@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import BottomNav from '../bottom-nav'
 
 type ProviderId = string
 type Provider = { id: string; providerId: ProviderId; name: string; apiKey: string; active: boolean }
@@ -109,7 +110,7 @@ export default function VideoProvidersPage() {
     await encryptProviders(next); setProviders(next)
     if (activeId === id) setActiveId('')
   }
-  return <main className="min-h-screen bg-slate-50 p-4 sm:p-8">
+  return <main className="min-h-screen bg-slate-50 p-4 pb-24 sm:p-8">
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="flex items-center justify-between gap-3"><div><h1 className="text-2xl font-bold text-slate-900">Video Generation Providers</h1><p className="text-sm text-slate-600">30 provider choices · Add using provider name and API key</p></div><Link href="/dashboard" className="text-indigo-600 underline">Back to Studio</Link></header>
       <section className="rounded-xl border bg-white p-5 shadow-sm space-y-4">
@@ -131,5 +132,6 @@ export default function VideoProvidersPage() {
       </section>
       <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">Security: keys are encrypted in this browser, but the encryption key is held only for the current tab session. Do not use a shared device. API keys are sent through the app server to the selected provider. Provider usage may be billed; this app does not make generation free or unlimited. Never share your API key in chat.</p>
     </div>
+    <BottomNav />
   </main>
 }
