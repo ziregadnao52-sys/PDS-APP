@@ -167,3 +167,7 @@ html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .sf-up-next-play{color:var(--gold);font-size:15px}
 .sf-guidelines-page{z-index:10001}
 @media(max-width:640px){.sf-watch-player{max-height:none}.sf-watch-player video,.sf-watch-player iframe{max-height:none}.sf-watch-content{padding:14px 13px 30px}.sf-watch-actions{gap:6px}.sf-watch-actions button{min-width:58px}.sf-up-next-thumb{width:104px;flex-basis:104px}}
+
+/* Keep primary navigation pinned above the watch-page scrolling content. */
+.sf-bottom-nav{z-index:10002!important}
+.sf-watch-scroll{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
