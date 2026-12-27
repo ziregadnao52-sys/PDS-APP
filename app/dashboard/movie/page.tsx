@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import BottomNav from '../bottom-nav'
 
 const VAULT = 'storyforge-provider-vault-v1'
 const VAULT_KEY = 'storyforge-provider-vault-key-v1'
@@ -23,6 +24,16 @@ async function activeProvider(): Promise<any | null> {
 type Scene = { id: number; title: string; prompt: string; status: 'pending' | 'generating' | 'completed' | 'failed'; videoUrl?: string; error?: string }
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+const MOVIE_PROJECT_KEY = 'storyforge-movie-studio-project-v1'
+const DISCOVER_KEY = 'storyforge-generated-videos-v1'
+function saveSceneToDiscover(scene: Scene, movieTitle: string, videoUrl: string) {
+  try {
+    const current = JSON.parse(localStorage.getItem(DISCOVER_KEY) || '[]')
+    const item = { id: `movie-scene-${movieTitle}-${scene.id}-${videoUrl.slice(-24)}`, title: `${movieTitle || 'Untitled Movie'} — ${scene.title}`, genre: 'Original', videoUrl, createdAt: new Date().toISOString(), duration: 'Generated clip', label: 'Movie Studio scene', episode: `SCENE ${String(scene.id).padStart(2, '0')}` }
+    const next = Array.isArray(current) ? [item, ...current.filter((v: any) => v.id !== item.id)].slice(0, 100) : [item]
+    localStorage.setItem(DISCOVER_KEY, JSON.stringify(next))
+  } catch { /* Keep generation successful even if browser storage is unavailable. */ }
+}
 
 export default function MovieStudioPage() {
   const [title, setTitle] = useState('')
@@ -37,6 +48,29 @@ export default function MovieStudioPage() {
   const [running, setRunning] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(MOVIE_PROJECT_KEY) || 'null')
+      if (!saved || !Array.isArray(saved.scenes)) return
+      setTitle(saved.title || '')
+      setIdea(saved.idea || '')
+      setCharacters(saved.characters || '')
+      setStyle(saved.style || 'Cinematic')
+      setRatio(saved.ratio || '16:9')
+      setCount(Number(saved.count) || 3)
+      setTargetRuntime(saved.targetRuntime || '')
+      setClipDuration(saved.clipDuration || '')
+      setScenes(saved.scenes)
+      setMessage('Na-restore ang huling scene plan. Maaari mong i-retry ang pending o failed scenes.')
+    } catch { /* Ignore an invalid saved draft. */ }
+  }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MOVIE_PROJECT_KEY, JSON.stringify({ title, idea, characters, style, ratio, count, targetRuntime, clipDuration, scenes }))
+    } catch { /* Storage may be unavailable or full. */ }
+  }, [title, idea, characters, style, ratio, count, targetRuntime, clipDuration, scenes])
 
   function planScenes() {
     if (!idea.trim()) { setError('Ilagay muna ang story idea.'); return }
@@ -115,6 +149,7 @@ export default function MovieStudioPage() {
           if (['SUCCEEDED', 'SUCCESS', 'COMPLETE', 'COMPLETED'].includes(status)) {
             if (!statusData.videoUrl) throw new Error('Natapos ang task pero walang video URL sa provider response.')
             setScenes(prev => prev.map(s => s.id === scene.id ? { ...s, status: 'completed', videoUrl: statusData.videoUrl } : s))
+            saveSceneToDiscover(scene, title, statusData.videoUrl)
             completed++; finished = true; break
           }
           if (['FAILED', 'ERROR', 'CANCELED', 'CANCELLED'].includes(status)) throw new Error(statusData.failure || 'Nabigo ang scene.')
@@ -154,6 +189,7 @@ export default function MovieStudioPage() {
         <button onClick={planScenes} disabled={running} className="w-full rounded-lg bg-slate-700 px-4 py-3 font-semibold disabled:opacity-50">1. Create scene plan</button>
         <button onClick={generateAll} disabled={running || !scenes.length} className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold disabled:opacity-50">{running ? 'Generating scenes…' : '2. Generate all scene clips'}</button>
         <Link href="/dashboard/providers" className="block text-center text-sm text-indigo-300 underline">Configure video provider / API key</Link>
+        <Link href="/dashboard/discover" className="block text-center text-sm text-amber-300 underline">Open Discover →</Link>
         {message && <p aria-live="polite" className="rounded-lg bg-slate-800 p-3 text-sm">{message}</p>}
         {error && <p role="alert" className="rounded-lg border border-red-800 bg-red-950 p-3 text-sm text-red-200">{error}</p>}
       </section>
@@ -169,5 +205,6 @@ export default function MovieStudioPage() {
         <p className="rounded-lg border border-amber-900 bg-amber-950/40 p-3 text-xs text-amber-200">Important: 3 hours is the maximum provider-task wait window, not a promise that one generated clip will be 3 hours long. The current adapters submit 5- or 10-second clips, do not stitch clips into one movie file, and cannot guarantee character identity across clips. The optional runtime is a planning target only. Actual clip limits, processing time, and costs depend on your provider.</p>
       </section>
     </div>
+  <BottomNav />
   </main>
 }
