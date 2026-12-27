@@ -25,7 +25,7 @@ export default function DiscoverPage(){
  useEffect(()=>{refresh();try{setProgress(JSON.parse(localStorage.getItem(WATCH)||'{}'))}catch{};const onFocus=()=>refresh();window.addEventListener('focus',onFocus);return()=>window.removeEventListener('focus',onFocus)},[])
  const all=[...generated,...uploads,...samples]
  const matches=(v:VideoItem)=>{const q=query.toLowerCase();const text=[v.title,v.genre,v.kind,v.description].join(' ').toLowerCase();return(!q||text.includes(q))&&(filter==='All'||filter==='Latest'||filter==='Trending'||v.kind===filter)&&(genre==='All genres'||v.genre===genre)&&(mood==='All moods'||v.mood===mood)}
- const filtered=useMemo(()=>all.filter(matches),[generated,uploads,query,filter,genre,mood])
+ const filtered=useMemo(()=>{const found=all.filter(matches);if(filter==='Latest')return found.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));if(filter==='Trending')return found.sort((a,b)=>Number(b.views.replace(/\\D/g,''))-Number(a.views.replace(/\\D/g,'')));return found},[generated,uploads,query,filter,genre,mood])
  const trending=samples.slice().sort((a,b)=>Number(b.views.replace(/\D/g,''))-Number(a.views.replace(/\D/g,'')))
  const latest=[...generated,...uploads].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')))
  const continueList=all.filter(v=>(progress[v.id]||0)>0&&(progress[v.id]||0)<95)
