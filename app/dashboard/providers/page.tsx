@@ -67,7 +67,7 @@ export default function VideoProvidersPage() {
     try {
       const response = await fetch('/api/providers/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ providerId, apiKey }) })
       const result = await response.json().catch(() => ({}))
-      setStatus(result.message || (response.ok ? 'Connection test finished.' : `Test failed (HTTP ${response.status}).`))
+      setStatus(result.ok ? (result.message || 'Connection successful.') : (result.message || `Test failed (HTTP ${response.status}).`))
     } catch { setStatus('Hindi maabot ang provider test service. Subukan ulit.') } finally { setTesting(false) }
   }
   const activate = async (id: string) => {
