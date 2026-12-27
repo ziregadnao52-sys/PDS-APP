@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import BottomNav from '../bottom-nav'
 
 const PROVIDER_STORAGE = 'storyforge-provider-vault-v1'
 const PROVIDER_KEY_STORAGE = 'storyforge-provider-vault-key-v1'
@@ -439,6 +440,7 @@ export default function Dashboard() {
           </div>
         </div>
       </main>
+      <BottomNav />
     </div>
   )
 }
