@@ -51,6 +51,8 @@ export default function MovieStudioPage() {
 
   useEffect(() => {
     try {
+      const prefs = JSON.parse(localStorage.getItem('storyforge-video-preferences-v1') || '{}')
+      if (['16:9','9:16','1:1'].includes(prefs.ratio)) setRatio(prefs.ratio)
       const saved = JSON.parse(localStorage.getItem(MOVIE_PROJECT_KEY) || 'null')
       if (!saved || !Array.isArray(saved.scenes)) return
       setTitle(saved.title || '')
