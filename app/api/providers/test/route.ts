@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 const PROVIDERS = {
   runway: { url: 'https://api.dev.runwayml.com/v1/tasks/00000000-0000-4000-8000-000000000000', auth: 'Bearer', version: true },
-  luma: { url: 'https://agents.lumalabs.ai/v1/generations/00000000-0000-4000-8000-000000000000', auth: 'Bearer', version: false },
+  luma: { url: 'https://api.lumalabs.ai/dream-machine/v1/generations?limit=1', auth: 'Bearer', version: false },
   fal: { url: 'https://queue.fal.run/alibaba/wan-3.0/requests/00000000-0000-4000-8000-000000000000/status', auth: 'Key', version: false }
 } as const
 
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     const response = await fetch(provider.url, { headers, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(12000) })
     if (response.status === 401 || response.status === 403) return NextResponse.json({ ok: false, message: 'Tinanggihan ng provider ang API key (401/403). I-check ang key at API permissions.' })
     if (response.ok) return NextResponse.json({ ok: true, message: 'Nakakonekta ang provider API. Walang video generation na ginawa o siningil sa connection test.' })
-    if ([404, 400, 422].includes(response.status)) return NextResponse.json({ ok: false, inconclusive: true, message: `Naabot ang ${providerId} API, pero hindi makumpirma ang API key sa dummy task check. Walang video na ginawa.` })
+    if ([404, 400, 422].includes(response.status)) return NextResponse.json({ ok: false, inconclusive: true, message: `Naabot ang ${providerId} API, pero hindi makumpirma ang API key sa test request. Walang video na ginawa.` })
     return NextResponse.json({ ok: false, message: `Hindi pumasa ang provider connection test (HTTP ${response.status}).` })
   } catch (error: any) {
     return NextResponse.json({ ok: false, message: error?.name === 'TimeoutError' ? 'Nag-timeout ang provider test.' : 'Hindi maabot ang provider test service.' }, { status: 502 })
