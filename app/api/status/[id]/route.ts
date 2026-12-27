@@ -26,7 +26,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       url = `https://api.dev.runwayml.com/v1/tasks/${encodeURIComponent(params.id)}`
       headers.Authorization = `Bearer ${key}`; headers['X-Runway-Version'] = '2024-11-06'
     } else if (providerId === 'luma') {
-      url = `https://agents.lumalabs.ai/v1/generations/${encodeURIComponent(params.id)}`
+      url = `https://api.lumalabs.ai/dream-machine/v1/generations/${encodeURIComponent(params.id)}`
       headers.Authorization = `Bearer ${key}`
     } else {
       const base = `https://queue.fal.run/alibaba/wan-3.0/requests/${encodeURIComponent(params.id)}`
