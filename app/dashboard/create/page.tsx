@@ -107,12 +107,13 @@ export default function Dashboard() {
         body: JSON.stringify({ prompt, aspectRatio, ...(videoDuration ? { duration: Number(videoDuration) } : {}), provider: { providerId: provider.providerId, apiKey: provider.apiKey } })
       })
 
-      const data = await response.json()
+      const data = await response.json().catch(() => ({}))
 
       if (!response.ok) {
         throw new Error(data.message || data.error || 'Generation failed')
       }
 
+      if (typeof data.taskId !== 'string' || !data.taskId.trim()) throw new Error('Provider accepted the request but did not return a task ID. Check the provider adapter and try again.')
       setTaskId(data.taskId)
       setTaskStatus('Task created. Polling for status...')
 
@@ -141,11 +142,14 @@ export default function Dashboard() {
             generationFinished = true
             if (!statusData.videoUrl) fatalPollError = 'Generation completed, but the provider did not return a video URL.'
             else setVideoUrl(statusData.videoUrl)
-            try {
-              const saved = JSON.parse(localStorage.getItem('storyforge-generated-videos-v1') || '[]')
-              saved.unshift({ id: data.taskId, title: title || 'Untitled story', genre, videoUrl: statusData.videoUrl, createdAt: new Date().toISOString(), label: 'Generated video' })
-              localStorage.setItem('storyforge-generated-videos-v1', JSON.stringify(saved.slice(0, 100)))
-            } catch {}
+            if (statusData.videoUrl) {
+              try {
+                const parsed = JSON.parse(localStorage.getItem('storyforge-generated-videos-v1') || '[]')
+                const saved = Array.isArray(parsed) ? parsed : []
+                saved.unshift({ id: data.taskId, title: title || 'Untitled story', genre, videoUrl: statusData.videoUrl, createdAt: new Date().toISOString(), label: 'Generated video' })
+                localStorage.setItem('storyforge-generated-videos-v1', JSON.stringify(saved.slice(0, 100)))
+              } catch { setTaskStatus('Video generated, but browser storage is unavailable. Keep the video URL or download the clip now.') }
+            }
             setTaskStatus('Video generation complete!')
             break
           }
@@ -426,7 +430,7 @@ export default function Dashboard() {
             <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
               <h3 className="font-semibold text-indigo-900 mb-2">💡 Connect your video provider</h3>
               <p className="text-sm text-indigo-800 mb-2">
-                Add your own supported video API key in Video Providers. The current adapter supports OpenAI-compatible video endpoints.
+                Add your own supported video API key in Video Providers. The current built-in adapters support Runway, Luma AI, fal.ai, and Replicate.
               </p>
               <a
                 href="/dashboard/providers"
