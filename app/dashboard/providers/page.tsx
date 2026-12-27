@@ -110,7 +110,7 @@ export default function VideoProvidersPage() {
     await encryptProviders(next); setProviders(next)
     if (activeId === id) setActiveId('')
   }
-  return <main className="min-h-screen bg-slate-50 p-4 pb-24 sm:p-8">
+  return <main className="sf-provider-page min-h-screen bg-slate-50 p-4 pb-24 sm:p-8">
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="flex items-center justify-between gap-3"><div><h1 className="text-2xl font-bold text-slate-900">Video Generation Providers</h1><p className="text-sm text-slate-600">30 provider choices · Add using provider name and API key</p></div><Link href="/dashboard" className="text-indigo-600 underline">Back to Studio</Link></header>
       <section className="rounded-xl border bg-white p-5 shadow-sm space-y-4">
