@@ -42,9 +42,9 @@ export async function POST(request: NextRequest) {
       const ratio = aspectRatio === '9:16' ? '1080:1920' : aspectRatio === '1:1' ? '1440:1440' : '1920:1080'
       payload = { model: 'gen4.5', promptText: prompt.slice(0, 1000), ratio, duration }
     } else if (providerId === 'luma') {
-      url = 'https://agents.lumalabs.ai/v1/generations'
+      url = 'https://api.lumalabs.ai/dream-machine/v1/generations/video'
       headers = { ...headers, Authorization: `Bearer ${apiKey}` }
-      payload = { model: 'ray-3.2', type: 'video', prompt, aspect_ratio: aspectRatio, video: { resolution: '720p', duration: `${duration}s` } }
+      payload = { model: 'ray-2', generation_type: 'video', prompt, aspect_ratio: aspectRatio, resolution: '720p', duration: `${duration}s` }
     } else {
       url = 'https://queue.fal.run/alibaba/wan-3.0/text-to-video'
       headers = { ...headers, Authorization: `Key ${apiKey}` }
