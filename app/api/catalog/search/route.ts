@@ -38,7 +38,7 @@ function safeHttpUrl(value: unknown): string {
 }
 
 async function searchArchive(query: string): Promise<Result[]> {
-  const archiveTerm = query.replace(/[\\+&|!(){}\\[\\]^"~*?:\\/]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 80)
+  const archiveTerm = query.replace(/["\\\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)
   const params = new URLSearchParams({
     q: `mediatype:movies AND title:"${archiveTerm}"`,
     'fl[]': 'identifier,title,description,creator,year',
