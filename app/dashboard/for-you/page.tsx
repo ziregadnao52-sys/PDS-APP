@@ -102,15 +102,14 @@ export default function ForYouPage(){
 
  // Re-rank recommendations from local feedback while keeping the currently playing item in place.
  useEffect(()=>{
-  setItems(previous=>{
-   if(previous.length<2)return previous
-   const currentId=previous[index]?.id
-   const ranked=rankFeed(previous,likes,dislikes,saved,watched)
-   const nextIndex=currentId?ranked.findIndex(v=>v.id===currentId):0
-   setIndex(Math.max(0,nextIndex))
-   return ranked
-  })
- },[likes,dislikes,saved,watched])
+  if(items.length<2)return
+  const currentId=items[index]?.id
+  const ranked=rankFeed(items,likes,dislikes,saved,watched)
+  if(ranked.every((video,i)=>video.id===items[i]?.id))return
+  const nextIndex=currentId?ranked.findIndex(v=>v.id===currentId):0
+  setItems(ranked)
+  setIndex(Math.max(0,nextIndex))
+ },[items, index, likes, dislikes, saved, watched])
 
  const toggleLike=()=>{if(!current)return;const next={...likes,[current.id]:!likes[current.id]};if(next[current.id]&&dislikes[current.id]){const d={...dislikes,[current.id]:false};setDislikes(d);localStorage.setItem(DISLIKES,JSON.stringify(d))}setLikes(next);localStorage.setItem(LIKES,JSON.stringify(next))}
  const toggleDislike=()=>{if(!current)return;const next={...dislikes,[current.id]:!dislikes[current.id]};if(next[current.id]&&likes[current.id]){const l={...likes,[current.id]:false};setLikes(l);localStorage.setItem(LIKES,JSON.stringify(l))}setDislikes(next);localStorage.setItem(DISLIKES,JSON.stringify(next))}
