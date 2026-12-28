@@ -383,3 +383,12 @@ html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 .sf-comment-compose .sf-comment-post:disabled{opacity:.35}
 @media(max-width:380px){.sf-watch-actions{gap:5px}.sf-watch-actions button span{font-size:9px}.sf-watch-actions button svg{width:19px;height:19px}}
+
+/* ZSA brand mark */
+.sf-brand-mark{width:38px;height:38px;min-width:38px;border:0!important;border-radius:10px!important;background:transparent!important;overflow:hidden;box-shadow:0 0 18px rgba(214,173,104,.13)}
+.sf-brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+.sf-welcome-brand .sf-brand-mark{width:48px;height:48px;min-width:48px}
+.sf-brand,.sf-welcome-brand{gap:11px}
+.sf-brand>span:last-child,.sf-welcome-brand>span:last-child{letter-spacing:.2em}
+.sf-brand i,.sf-welcome-brand i{color:var(--gold2);font-style:normal}
+.sf-welcome-content .sf-welcome-emblem{display:none}
