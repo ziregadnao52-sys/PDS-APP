@@ -684,8 +684,7 @@ body:before{opacity:.055}
 @media(max-width:700px){.sf-foryou-info-top{top:calc(env(safe-area-inset-top,0px) + 12px);left:10px;right:72px;padding:9px 10px 10px}.sf-foryou-source-avatar{width:30px;height:30px;flex-basis:30px}.sf-foryou-source-copy b{font-size:11px}.sf-foryou-source-copy small{font-size:8px}.sf-foryou-info-top h1{font-size:24px}.sf-foryou-info-top p{font-size:10px}}
 
 
-/* For You correction: mask duplicate provider header; keep all metadata below video. */
-.sf-foryou-top-mask{position:absolute;z-index:4;top:0;left:0;right:0;height:116px;background:#000;pointer-events:none}
+/* For You: keep provider/player metadata visible; use only a light translucent AI label. */
 .sf-foryou-ai-top{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;pointer-events:none}
 .sf-foryou-info{z-index:3;top:auto;bottom:19px;left:16px;right:82px;max-width:720px;padding:0;text-shadow:0 2px 12px #000}
 .sf-foryou-source-row{display:flex;align-items:center;gap:9px;margin:0 0 9px}
@@ -696,9 +695,8 @@ body:before{opacity:.055}
 .sf-foryou-info .sf-foryou-kind{order:0;display:block;margin:0 0 2px;font-size:9px;letter-spacing:.08em;color:rgba(244,216,162,.95)}
 .sf-foryou-info h1{order:0;font:700 clamp(24px,5vw,34px)/1.08 Georgia,serif;margin:0;color:#fff}
 .sf-foryou-info p{order:0;font-size:11px;line-height:1.4;color:rgba(255,255,255,.9);margin:3px 0 0;max-width:580px}
-.sf-foryou-ai-top{padding:4px 7px;border:1px solid rgba(244,216,162,.28);border-radius:4px;background:#000;color:rgba(244,216,162,.88);font-size:8px;line-height:1;letter-spacing:.12em;text-transform:uppercase;text-shadow:none}
+.sf-foryou-ai-top{padding:4px 7px;border:1px solid rgba(244,216,162,.28);border-radius:4px;background:rgba(0,0,0,.24);color:rgba(244,216,162,.88);font-size:8px;line-height:1;letter-spacing:.12em;text-transform:uppercase;text-shadow:none}
 @media(max-width:700px){
- .sf-foryou-top-mask{height:112px}
  .sf-foryou-ai-top{top:calc(env(safe-area-inset-top,0px) + 12px);left:12px}
  .sf-foryou-info{left:14px;right:76px;bottom:17px;gap:5px}
  .sf-foryou-info h1{font-size:25px}
