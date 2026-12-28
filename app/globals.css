@@ -577,3 +577,26 @@ body:before{opacity:.055}
  .sf-foryou-pager{right:8px}
 }
 @media(max-width:380px){.sf-foryou-actions{gap:12px}.sf-foryou-actions svg{width:21px;height:21px}.sf-foryou-actions button{font-size:8px}.sf-foryou-info p{max-width:230px}}
+
+
+/* Library Data opens as a full-screen detail view, matching Community Guidelines. */
+.sf-library-overlay{z-index:10002}
+.sf-library-header-title{margin-left:auto;color:#d8bb86;font-size:9px;letter-spacing:.16em}
+.sf-library-content .sf-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:26px 0}
+.sf-library-content .sf-stat-card{min-width:0;padding:17px 15px;border:1px solid rgba(215,180,119,.2);border-radius:13px;background:linear-gradient(145deg,#17191e,#101114);display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 28px #0004}
+.sf-library-content .sf-stat-card.sf-stat-featured{background:linear-gradient(145deg,#352719,#17130f);border-color:rgba(215,180,119,.48)}
+.sf-library-content .sf-stat-card small{font-size:9px;letter-spacing:.11em;color:#c8ad7b;line-height:1.4}
+.sf-library-content .sf-stat-card strong{font:34px/1 Georgia,'Times New Roman',serif;color:#f5e7ce}
+.sf-library-content .sf-stat-card span{font-size:10px;color:#a8a39a}
+.sf-library-content .sf-hint{font-size:11px;line-height:1.7;color:#aaa092}
+.sf-library-content .sf-guidelines-done{margin-top:28px}
+.sf-bottom-nav .sf-nav-icon{width:28px;height:28px;display:grid;place-items:center}
+.sf-bottom-nav .sf-nav-icon svg{width:25px;height:25px;display:block;transition:transform .2s ease,filter .2s ease}
+.sf-nav-item.active .sf-nav-icon svg{transform:translateY(-2px);filter:drop-shadow(0 0 6px #d7b47788)}
+.sf-nav-item:hover .sf-nav-icon svg{transform:translateY(-2px)}
+.sf-setting-icon{width:42px;height:42px;border-radius:12px;box-shadow:inset 0 1px 0 #ffffff12,0 6px 16px #0004}
+.sf-setting-row{transition:background .18s ease,border-color .18s ease}
+.sf-setting-row:hover{background:rgba(215,180,119,.055)}
+.sf-setting-arrow{transition:transform .18s ease,color .18s ease}
+.sf-setting-row:hover .sf-setting-arrow{transform:translateX(3px);color:#f4d8a2}
+@media(max-width:420px){.sf-library-content .sf-stats-grid{gap:9px}.sf-library-content .sf-stat-card{padding:14px 11px}.sf-library-content .sf-stat-card strong{font-size:30px}.sf-library-content .sf-stat-card small{font-size:8px}}
