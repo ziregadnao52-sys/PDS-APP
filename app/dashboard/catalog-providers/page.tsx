@@ -45,7 +45,7 @@ async function writeSettings(values: Record<string, string>) {
 }
 
 export default function CatalogProvidersPage() {
-  const [selected, setSelected] = useState('youtube')
+  const [selected, setSelected] = useState('archive')
   const [values, setValues] = useState<Record<string, string>>({})
   const [draft, setDraft] = useState('')
   const [status, setStatus] = useState('')
@@ -73,7 +73,7 @@ export default function CatalogProvidersPage() {
   return <main className="sf-provider-page min-h-screen bg-slate-950 p-4 pb-24 text-white sm:p-8">
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="flex items-center justify-between gap-3">
-        <div><p className="text-xs tracking-[.25em] text-amber-400">ZSA · SETTINGS</p><h1 className="mt-2 text-2xl font-bold">Catalog / Video Providers</h1><p className="mt-1 text-sm text-slate-400">API credentials for discovering public video catalog entries.</p></div>
+        <div><p className="text-xs tracking-[.25em] text-amber-400">ZSA · SETTINGS</p><h1 className="mt-2 text-2xl font-bold">Catalog / Video Providers</h1><p className="mt-1 text-sm text-slate-400">Internet Archive is selected by default for new users. It uses public metadata and does not require an API key.</p></div>
         <Link href="/dashboard" className="text-sm text-amber-300 underline">Back to Settings</Link>
       </header>
       <section className="space-y-4 rounded-xl border border-amber-500/30 bg-slate-900 p-5">
@@ -87,8 +87,8 @@ export default function CatalogProvidersPage() {
         <div className="flex flex-wrap gap-2"><button type="button" onClick={save} disabled={!loaded} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 disabled:opacity-50">Save Provider</button><button type="button" onClick={remove} disabled={!loaded} className="rounded-lg border border-slate-600 px-4 py-2 text-slate-200 disabled:opacity-50">Clear</button></div>
         {status&&<p role="status" className="text-sm text-amber-200">{status}</p>}
       </section>
-      <section className="rounded-xl border border-slate-800 bg-slate-900 p-5"><h2 className="font-semibold">Saved provider status</h2><ul className="mt-3 space-y-2 text-sm">{PROVIDERS.map(p=><li key={p.id} className="flex justify-between gap-3 border-b border-slate-800 pb-2"><span>{p.name}</span><span className={values[p.id]?'text-emerald-300':'text-slate-500'}>{values[p.id]?'Configured':'Not configured'}</span></li>)}</ul></section>
-      <p className="rounded-lg border border-amber-500/20 bg-amber-950/30 p-3 text-xs leading-5 text-amber-100">Important: this page stores credentials locally in this browser session and does not send them to a provider. Catalog search, connection testing, and automatic importing still require server-side provider adapters. Saving a key does not mean the provider is connected or that video playback is verified. Keep keys private; never paste them into chat or public code.</p>
+      <section className="rounded-xl border border-slate-800 bg-slate-900 p-5"><h2 className="font-semibold">Saved provider status</h2><ul className="mt-3 space-y-2 text-sm">{PROVIDERS.map(p=><li key={p.id} className="flex justify-between gap-3 border-b border-slate-800 pb-2"><span>{p.name}</span><span className={values[p.id]?'text-emerald-300':'text-slate-500'}>{values[p.id]?'Configured':p.id==='archive'?'Default · Ready (no API key)':'Not configured'}</span></li>)}</ul></section>
+      <p className="rounded-lg border border-amber-500/20 bg-amber-950/30 p-3 text-xs leading-5 text-amber-100">Internet Archive is the default provider and requires no API key for public metadata. This default selection is ready for new users; live catalog search and automatic importing still require the server-side provider adapter. Always verify item rights and playback availability. Keep any optional provider credentials private.</p>
     </div>
     <BottomNav />
   </main>
