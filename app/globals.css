@@ -751,3 +751,16 @@ body:before{opacity:.055}
 .sf-suggested-copy small{font-size:10px;line-height:1.35;color:#aaa196}
 .sf-suggested-video:focus-visible{outline:2px solid #e3bd7b;outline-offset:4px;border-radius:8px}
 @media(max-width:700px){.sf-watch-scroll{max-height:calc(100dvh - 58px);padding:0 12px 30px}.sf-suggested-list{gap:14px;margin-top:20px}.sf-suggested-video{grid-template-columns: minmax(112px,38%) minmax(0,1fr);gap:10px}.sf-suggested-copy b{font-size:12px}.sf-suggested-copy small{font-size:9px}}
+
+
+/* Discover watch page: keep the player visible while its details and suggestions scroll. */
+.sf-watch-scroll{position:relative;overflow-y:auto;overscroll-behavior:contain}
+.sf-watch-player{position:sticky;top:0;z-index:30;width:100%;background:#000;isolation:isolate}
+.sf-watch-player iframe,.sf-watch-player video{display:block;width:100%;aspect-ratio:16/9;max-height:min(56.25vw,58dvh);background:#000;object-fit:contain}
+.sf-watch-content{position:relative;background:#050608}
+.sf-watch-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sf-watch-title-row .sf-kicker{display:block;margin-bottom:7px;color:#d8b474;letter-spacing:.12em;text-transform:uppercase}
+.sf-watch-author-row{padding:10px 0;border-bottom:1px solid #ffffff12}
+.sf-watch-author{padding-left:0}
+.sf-watch-description{margin-top:12px}
+@media(max-width:700px){.sf-watch-player{top:0;margin:0 -12px;width:calc(100% + 24px);border-radius:0}.sf-watch-player iframe,.sf-watch-player video{max-height:56.25vw}}
