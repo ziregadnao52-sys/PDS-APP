@@ -206,7 +206,7 @@ function openDB():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{con
 async function getUploads():Promise<UploadRecord[]>{const db=await openDB();return new Promise((resolve,reject)=>{const r=db.transaction('uploads').objectStore('uploads').getAll();r.onsuccess=()=>resolve(r.result as UploadRecord[]);r.onerror=()=>reject(r.error)})}
 async function saveUpload(item:UploadRecord){const db=await openDB();return new Promise<void>((resolve,reject)=>{const tx=db.transaction('uploads','readwrite');tx.objectStore('uploads').put(item);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)})}
 export default function DiscoverPage(){
- const [generated,setGenerated]=useState<VideoItem[]>([]),[uploads,setUploads]=useState<VideoItem[]>([]),[community,setCommunity]=useState<VideoItem[]>([]),[query,setQuery]=useState(''),[searchOpen,setSearchOpen]=useState(false),[player,setPlayer]=useState<VideoItem|null>(null),[progress,setProgress]=useState<Record<string,number>>({}),[loading,setLoading]=useState(true),[notice,setNotice]=useState(''),[playbackError,setPlaybackError]=useState(''),[liked,setLiked]=useState<Record<string,boolean>>({}),[disliked,setDisliked]=useState<Record<string,boolean>>({}),[savedIds,setSavedIds]=useState<string[]>([]),[comments,setComments]=useState<Record<string,{id:string;text:string;createdAt:string}[]>>({}),[commentDraft,setCommentDraft]=useState(''),[commentsOpen,setCommentsOpen]=useState(false),[watchScrolled,setWatchScrolled]=useState(false),[watchGenre,setWatchGenre]=useState('All'),[videoRatio,setVideoRatio]=useState<'16:9'|'9:16'>('16:9'),[watchPlayerHeight,setWatchPlayerHeight]=useState(0)
+ const [generated,setGenerated]=useState<VideoItem[]>([]),[uploads,setUploads]=useState<VideoItem[]>([]),[community,setCommunity]=useState<VideoItem[]>([]),[providerResults,setProviderResults]=useState<VideoItem[]>([]),[query,setQuery]=useState(''),[searchOpen,setSearchOpen]=useState(false),[player,setPlayer]=useState<VideoItem|null>(null),[progress,setProgress]=useState<Record<string,number>>({}),[loading,setLoading]=useState(true),[notice,setNotice]=useState(''),[playbackError,setPlaybackError]=useState(''),[liked,setLiked]=useState<Record<string,boolean>>({}),[disliked,setDisliked]=useState<Record<string,boolean>>({}),[savedIds,setSavedIds]=useState<string[]>([]),[comments,setComments]=useState<Record<string,{id:string;text:string;createdAt:string}[]>>({}),[commentDraft,setCommentDraft]=useState(''),[commentsOpen,setCommentsOpen]=useState(false),[watchScrolled,setWatchScrolled]=useState(false),[watchGenre,setWatchGenre]=useState('All'),[videoRatio,setVideoRatio]=useState<'16:9'|'9:16'>('16:9'),[watchPlayerHeight,setWatchPlayerHeight]=useState(0)
  const refresh=async()=>{
   try{
    const raw=JSON.parse(localStorage.getItem(KEY)||'[]')
@@ -222,9 +222,27 @@ export default function DiscoverPage(){
   }catch{setCommunity([])}
   setLoading(false)
  }
+ useEffect(()=>{
+  const term=query.trim()
+  if(term.length<2){setProviderResults([]);return}
+  let active=true
+  const controller=new AbortController()
+  const timer=window.setTimeout(async()=>{
+   try{
+    const response=await fetch('/api/catalog/search?q='+encodeURIComponent(term),{signal:controller.signal,cache:'no-store'})
+    if(!response.ok)throw new Error('Provider search unavailable')
+    const payload=await response.json()
+    if(active&&Array.isArray(payload.results)){
+     const mapped=payload.results.map((v:any)=>({...v,source:'sample' as const,views:v.views||'Public provider'} as VideoItem))
+     setProviderResults(mapped)
+    }
+   }catch(error){if(active&&!controller.signal.aborted)setProviderResults([])}
+  },350)
+  return()=>{active=false;window.clearTimeout(timer);controller.abort()}
+ },[query])
  useEffect(()=>{refresh();try{setProgress(JSON.parse(localStorage.getItem(WATCH)||'{}'));setLiked(JSON.parse(localStorage.getItem('storyforge-likes-v1')||'{}'));setDisliked(JSON.parse(localStorage.getItem('storyforge-dislikes-v1')||'{}'));setSavedIds(JSON.parse(localStorage.getItem('storyforge-saved-videos-v1')||'[]'));setComments(JSON.parse(localStorage.getItem('storyforge-comments-v1')||'{}'))}catch{};const onStorage=(e:StorageEvent)=>{if(e.key===KEY)refresh()};window.addEventListener('storage',onStorage);const poll=window.setInterval(()=>void refresh(),10000);return()=>{window.removeEventListener('storage',onStorage);window.clearInterval(poll)}},[])
  useEffect(()=>()=>{uploads.forEach(v=>{if(v.source==='upload'&&v.videoUrl.startsWith('blob:'))URL.revokeObjectURL(v.videoUrl)})},[uploads])
- const all=[...generated,...uploads,...community,...pureAiSamples]
+ const all=[...providerResults,...generated,...uploads,...community,...pureAiSamples]
  const filtered=all.filter(v=>!query.trim()||displayTitle(v).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
  const trending=pureAiSamples.slice().sort((a,b)=>Number(b.views.replace(/\D/g,''))-Number(a.views.replace(/\D/g,'')))
  const latest=[...generated,...uploads,...community,...pureAiSamples].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')))
