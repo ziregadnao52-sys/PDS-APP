@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import BottomNav from '../bottom-nav'
+import { uploadPublicVideo } from '../../../lib/public-video-library'
 
 const PROVIDER_STORAGE = 'storyforge-provider-vault-v1'
 const PROVIDER_KEY_STORAGE = 'storyforge-provider-vault-key-v1'
@@ -67,6 +68,15 @@ export default function Dashboard() {
   const [textModel, setTextModel] = useState('gpt-4o-mini')
   const [isGeneratingStory, setIsGeneratingStory] = useState(false)
   const [storyMessage, setStoryMessage] = useState('')
+  const [publicFile, setPublicFile] = useState<File | null>(null)
+  const [publicTitle, setPublicTitle] = useState('')
+  const [publicUploader, setPublicUploader] = useState('')
+  const [publicGenre, setPublicGenre] = useState('Drama')
+  const [publicKind, setPublicKind] = useState<'Short Drama'|'Movie'|'Series'|'AI Story'|'Other'>('Short Drama')
+  const [publicDescription, setPublicDescription] = useState('')
+  const [publicAgreed, setPublicAgreed] = useState(false)
+  const [publicUploading, setPublicUploading] = useState(false)
+  const [publicNotice, setPublicNotice] = useState('')
 
   useEffect(() => { try { const prefs = JSON.parse(localStorage.getItem('storyforge-video-preferences-v1') || '{}'); if (['16:9','9:16','1:1'].includes(prefs.ratio)) setAspectRatio(prefs.ratio) } catch {} }, [])
 
@@ -218,6 +228,24 @@ export default function Dashboard() {
     } catch (err: any) {
       setError(err.message || 'Failed to start video generation')
       setIsGenerating(false)
+    }
+  }
+
+  const publishPublicVideo = async () => {
+    if (!publicFile || !publicTitle.trim() || !publicUploader.trim() || !publicAgreed) return
+    setPublicUploading(true)
+    setPublicNotice('')
+    try {
+      const video = await uploadPublicVideo({ file: publicFile, title: publicTitle, uploaderName: publicUploader, genre: publicGenre, kind: publicKind, description: publicDescription })
+      setPublicNotice(`Published “${video.title}” to the public ZSA Library. It can now be searched by title.`)
+      setPublicFile(null)
+      setPublicTitle('')
+      setPublicDescription('')
+      setPublicAgreed(false)
+    } catch (err) {
+      setPublicNotice(err instanceof Error ? err.message : 'Unable to publish this video.')
+    } finally {
+      setPublicUploading(false)
     }
   }
 
@@ -450,6 +478,54 @@ export default function Dashboard() {
           {/* Right Column - Generation & Preview */}
           <div className="space-y-6">
             
+            {/* Public video upload */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold mb-2">Publish Your Own Video</h2>
+              <p className="text-sm text-gray-600 mb-4">Upload a video to the shared ZSA Library. Once published, it can appear in Discover and For You and other users can find it by title.</p>
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Video file</label>
+                  <input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v" onChange={e => setPublicFile(e.target.files?.[0] || null)} className="w-full text-sm" />
+                  <p className="mt-1 text-xs text-gray-500">MP4, WebM, MOV or M4V · maximum 50 MB</p>
+                  {publicFile && <p className="mt-1 text-xs text-gray-700">{publicFile.name}</p>}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Video title</label>
+                  <input value={publicTitle} onChange={e => setPublicTitle(e.target.value)} maxLength={120} placeholder="Enter video title" className="w-full rounded-md border border-gray-300 px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Uploader name</label>
+                  <input value={publicUploader} onChange={e => setPublicUploader(e.target.value)} maxLength={60} placeholder="Your creator name" className="w-full rounded-md border border-gray-300 px-3 py-2" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Genre</label>
+                    <select value={publicGenre} onChange={e => setPublicGenre(e.target.value)} className="w-full rounded-md border border-gray-300 px-3 py-2">
+                      {['Drama','Action','Comedy','Fantasy','Sci-Fi','Romance','Mystery','Horror','Animation','Documentary','Original'].map(g => <option key={g} value={g}>{g}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Video type</label>
+                    <select value={publicKind} onChange={e => setPublicKind(e.target.value as typeof publicKind)} className="w-full rounded-md border border-gray-300 px-3 py-2">
+                      {['Short Drama','Movie','Series','AI Story','Other'].map(g => <option key={g} value={g}>{g}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Description (optional)</label>
+                  <textarea value={publicDescription} onChange={e => setPublicDescription(e.target.value)} maxLength={1000} rows={3} placeholder="Tell viewers about your video..." className="w-full rounded-md border border-gray-300 px-3 py-2" />
+                </div>
+                <label className="flex items-start gap-2 text-xs text-gray-600">
+                  <input type="checkbox" checked={publicAgreed} onChange={e => setPublicAgreed(e.target.checked)} className="mt-0.5" />
+                  <span>I own this video or have permission to share it publicly. I understand that everyone can watch it and that I should not include private personal information or unsafe content.</span>
+                </label>
+                <button type="button" onClick={publishPublicVideo} disabled={publicUploading || !publicFile || !publicTitle.trim() || !publicUploader.trim() || !publicAgreed} className="w-full rounded-md bg-gradient-to-r from-amber-500 to-yellow-600 px-4 py-3 font-semibold text-black disabled:opacity-50">
+                  {publicUploading ? 'Uploading and publishing…' : 'Publish to Public Library'}
+                </button>
+                {publicNotice && <p role="status" className="text-sm text-gray-700">{publicNotice}</p>}
+              </div>
+            </div>
+
             {/* Generate Video */}
             <div className="bg-white rounded-lg shadow p-6">
               <h2 className="text-xl font-semibold mb-4">Generate Video</h2>
