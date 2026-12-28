@@ -819,6 +819,7 @@ body:before{opacity:.055}
 
 /* For You: keep the video and bottom details clean; reveal extra metadata only from More. */
 .sf-foryou-shade,.sf-foryou-ai-top,.sf-foryou-ai-label{display:none!important}
+.sf-foryou-actions{z-index:12}
 .sf-foryou-more-backdrop{position:absolute;inset:0;z-index:8;width:100%;height:100%;border:0;background:transparent;padding:0}
 .sf-foryou-more{position:absolute;z-index:10;right:12px;bottom:108px;width:min(310px,calc(100% - 88px));max-height:min(62dvh,520px);overflow-y:auto;display:grid;gap:10px;padding:14px;border:1px solid rgba(215,180,119,.48);border-radius:14px;background:rgba(13,14,17,.97);box-shadow:0 14px 42px rgba(0,0,0,.55);backdrop-filter:blur(16px)}
 .sf-foryou-more-profile{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
