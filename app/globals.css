@@ -359,3 +359,27 @@ html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   .sf-up-next-copy b{font-size:13px}
   .sf-up-next-play{width:27px;height:27px;flex-basis:27px}
 }
+
+
+/* YouTube-inspired unboxed watch actions: monochrome outline icons and labels. */
+.sf-watch-actions{
+  display:flex!important;align-items:center;justify-content:space-between;gap:clamp(9px,3vw,22px);
+  padding:13px 0 16px;border-bottom:1px solid rgba(255,255,255,.12);
+}
+.sf-watch-actions button{
+  display:flex;flex:1 1 0;min-width:0;min-height:44px;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  padding:4px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:#d5d5d5;font-size:11px;transition:color .15s ease,transform .15s ease;
+}
+.sf-watch-actions button:hover{background:transparent!important;border:0!important;box-shadow:none!important;color:#fff;transform:translateY(-1px)}
+.sf-watch-actions button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sf-watch-actions button:nth-child(5) svg{fill:currentColor;stroke:none}
+.sf-watch-actions button span{font-size:10px;font-weight:500;letter-spacing:0;line-height:1.1}
+.sf-watch-actions button.active{color:#f0ce91!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.sf-watch-actions button:focus-visible{outline:2px solid #f0ce91!important;outline-offset:2px;border-radius:5px!important}
+.sf-comment-compose .sf-comment-post{
+  border:0;background:transparent;color:#f0ce91;padding:8px 4px;font-size:11px;font-weight:700;
+  box-shadow:none;border-radius:0;text-transform:none;letter-spacing:0;
+}
+.sf-comment-compose .sf-comment-post:disabled{opacity:.35}
+@media(max-width:380px){.sf-watch-actions{gap:5px}.sf-watch-actions button span{font-size:9px}.sf-watch-actions button svg{width:19px;height:19px}}
