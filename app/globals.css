@@ -764,3 +764,23 @@ body:before{opacity:.055}
 .sf-watch-author{padding-left:0}
 .sf-watch-description{margin-top:12px}
 @media(max-width:700px){.sf-watch-player{top:0;margin:0 -12px;width:calc(100% + 24px);border-radius:0}.sf-watch-player iframe,.sf-watch-player video{max-height:56.25vw}}
+
+
+/* Discover watch player: aspect-aware fullscreen and scroll-revealed genre filters. */
+.sf-watch-page{padding-top:0}
+.sf-watch-scroll{padding-top:0}
+.sf-watch-player{position:sticky;top:0;z-index:40;display:grid;place-items:center;max-height:100dvh;overflow:hidden;background:#000}
+.sf-watch-player iframe,.sf-watch-player video{display:block;width:100%;height:100%;max-height:100%;aspect-ratio:inherit;object-fit:contain;border:0;background:#000}
+.sf-watch-fullscreen{position:absolute;z-index:45;right:12px;bottom:12px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #d7b47788;border-radius:50%;background:#08090bc9;color:#f4d8a2;font-size:25px;line-height:1;backdrop-filter:blur(8px)}
+.sf-watch-player:fullscreen{width:100vw;height:100dvh;max-height:100dvh;aspect-ratio:auto!important;border-radius:0;display:grid;place-items:center}
+.sf-watch-player:fullscreen iframe,.sf-watch-player:fullscreen video{width:100%;height:100%;max-height:100dvh;aspect-ratio:inherit;object-fit:contain}
+.sf-watch-player:fullscreen .sf-watch-fullscreen{display:none}
+.sf-watch-genre-row{position:sticky;top:0;z-index:35;display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;white-space:nowrap;padding:11px 12px;background:rgba(7,8,10,.96);border-bottom:1px solid #d7b47726;scrollbar-width:none}
+.sf-watch-genre-row::-webkit-scrollbar{display:none}
+.sf-watch-genre-row button{flex:0 0 auto;padding:8px 14px;border:1px solid #d7b47735;border-radius:999px;background:#15171b;color:#d8d0c3;font-size:11px;line-height:1}
+.sf-watch-genre-row button.active{border-color:#d7b477;background:#352719;color:#f4d8a2}
+@media(max-width:700px){
+ .sf-watch-player{margin:0 -12px;width:calc(100% + 24px);border-radius:0}
+ .sf-watch-player iframe,.sf-watch-player video{max-height:100%;width:100%;height:100%}
+ .sf-watch-genre-row{margin:0 -12px;padding-inline:12px}
+}
