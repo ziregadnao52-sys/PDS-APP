@@ -725,3 +725,8 @@ body:before{opacity:.055}
 .sf-foryou-info .sf-foryou-kind{order:3;display:block;margin:0;font-size:10px;letter-spacing:.06em;color:#f4d8a2}
 .sf-foryou-info p{order:4;margin:1px 0 0;font-size:11px;line-height:1.45;color:rgba(255,255,255,.9);max-width:580px}
 @media(max-width:700px){.sf-foryou-uploader{font-size:11px}.sf-foryou-info .sf-foryou-kind{font-size:9px}.sf-foryou-info p{font-size:10px;line-height:1.4}}
+
+
+/* Raise For You metadata slightly so it clears the bottom navigation more comfortably. */
+.sf-foryou-info{bottom:40px}
+@media(max-width:700px){.sf-foryou-info{bottom:38px}}
