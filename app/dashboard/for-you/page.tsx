@@ -95,8 +95,6 @@ export default function ForYouPage(){
    <div className="sf-foryou-media">
     {current.embedUrl?<iframe key={current.id} src={playerUrl(current)} title={current.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<video key={current.id} src={current.videoUrl} autoPlay playsInline controls={false} poster={current.poster||undefined}/>}
    </div>
-   <div className="sf-foryou-shade"/>
-   {current.aiGenerated&&<span className="sf-foryou-ai-label sf-foryou-ai-top">AI-generated</span>}
    <div className="sf-foryou-info">
     <h1>{current.title}</h1>
     <div className="sf-foryou-uploader">{current.sourceName}</div>
@@ -110,7 +108,21 @@ export default function ForYouPage(){
     <button onClick={toggleSave} className={saved.includes(current.id)?'active':''} aria-label="Save"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg><span>{saved.includes(current.id)?'Saved':'Save'}</span></button>
     <button onClick={()=>setMore(v=>!v)} aria-label="More"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg><span>More</span></button>
    </aside>
-   {more&&<div className="sf-foryou-more"><button onClick={()=>{if(current.sourceUrl)window.open(current.sourceUrl,'_blank','noopener,noreferrer');setMore(false)}}>Open original source ↗</button><button onClick={()=>setMore(false)}>Close</button></div>}
+   {more&&<>
+    <button className="sf-foryou-more-backdrop" aria-label="Close video information" onClick={()=>setMore(false)}/>
+    <div className="sf-foryou-more" role="dialog" aria-label="Video information" onClick={e=>e.stopPropagation()}>
+     <div className="sf-foryou-more-profile"><span className="sf-foryou-more-avatar">{(current.sourceName||'Z').trim().charAt(0).toUpperCase()}</span><div><strong>{current.sourceName||'Unknown creator'}</strong><small>{current.sourceCredit||'Video source'}</small></div></div>
+     <div className="sf-foryou-more-details">
+      <strong>{current.title}</strong>
+      <span>{current.kind} · {current.genre}</span>
+      <span>{current.duration}</span>
+      <p>{current.description}</p>
+      {current.aiGenerated&&<small className="sf-foryou-more-ai">AI-generated</small>}
+     </div>
+     {current.sourceUrl&&<button onClick={()=>{window.open(current.sourceUrl,'_blank','noopener,noreferrer');setMore(false)}}>Open original source ↗</button>}
+     <button onClick={()=>setMore(false)}>Close</button>
+    </div>
+   </>}
   </section>:<div className="sf-foryou-empty">No videos available yet. Create or upload a video to see it here.</div>}
   <BottomNav/>
  </main>
