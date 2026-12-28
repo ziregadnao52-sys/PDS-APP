@@ -96,7 +96,6 @@ export default function ForYouPage(){
     {current.embedUrl?<iframe key={current.id} src={playerUrl(current)} title={current.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<video key={current.id} src={current.videoUrl} autoPlay playsInline controls={false} poster={current.poster||undefined}/>}
    </div>
    <div className="sf-foryou-shade"/>
-   <div className="sf-foryou-top-mask" aria-hidden="true"/>
    {current.aiGenerated&&<span className="sf-foryou-ai-label sf-foryou-ai-top">AI-generated</span>}
    <div className="sf-foryou-info">
     <h1>{current.title}</h1>
