@@ -49,8 +49,11 @@ export async function GET(request: NextRequest) {
   let instance = 'https://peertube.tv'
   try {
     const parsed = new URL(requestedInstance)
-    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
-      return NextResponse.json({ error: 'PeerTube instance must be a valid HTTPS URL.' }, { status: 400 })
+    const hostname = parsed.hostname.toLowerCase()
+    const isIpAddress = /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(hostname) || hostname.includes(':')
+    const isLocalHost = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local') || hostname === '0.0.0.0'
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || isIpAddress || isLocalHost) {
+      return NextResponse.json({ error: 'PeerTube instance must be a public HTTPS hostname.' }, { status: 400 })
     }
     instance = parsed.origin
   } catch {
