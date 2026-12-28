@@ -30,13 +30,13 @@ export default function WelcomePage() {
 
   return <main className="sf-welcome">
     <div className="sf-welcome-grain" aria-hidden="true" />
-    <header className="sf-welcome-brand"><span className="sf-brand-mark">S</span><span>STORYFORGE <i>STUDIO</i></span></header>
+    <header className="sf-welcome-brand"><span className="sf-brand-mark"><img src="/zsa-logo.svg" alt="ZSA logo"/></span><span>ZSA <i>STUDIO</i></span></header>
     <section className="sf-welcome-content">
       <span className="sf-kicker">YOUR CREATIVE WORLD AWAITS</span>
       <div className="sf-welcome-emblem" aria-hidden="true"><span>✦</span><i/><b/></div>
       <p className="sf-welcome-overline">IMAGINE · CREATE · PREMIERE</p>
       <h1>Every great story<br/>starts with <em>you.</em></h1>
-      <p className="sf-welcome-copy">Create cinematic stories, explore AI films, and build your own universe in StoryForge Studio.</p>
+      <p className="sf-welcome-copy">Create cinematic stories, explore AI films, and build your own creative universe with ZSA.</p>
       <div className="sf-welcome-actions">
         <button className="sf-gold-btn sf-welcome-primary" type="button" onClick={continueAsGuest} disabled={starting}>{starting ? 'OPENING YOUR STUDIO…' : 'Continue as Guest'} <span>→</span></button>
         <button className="sf-ghost-btn sf-welcome-login" type="button" onClick={()=>router.push('/login')}>Log In <span>↗</span></button>
@@ -44,6 +44,6 @@ export default function WelcomePage() {
       {error && <p className="sf-welcome-error" role="alert">{error}</p>}
       <p className="sf-welcome-footnote">No account needed to start. Guest work is saved on this device.</p>
     </section>
-    <footer className="sf-welcome-footer"><span>STORYFORGE ORIGINALS</span><span>✦</span><span>CREATE YOUR NEXT CHAPTER</span></footer>
+    <footer className="sf-welcome-footer"><span>ZSA ORIGINALS</span><span>✦</span><span>CREATE YOUR NEXT CHAPTER</span></footer>
   </main>
 }
