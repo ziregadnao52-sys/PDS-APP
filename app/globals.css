@@ -849,3 +849,5 @@ body:before{opacity:.055}
  .sf-foryou-page .sf-foryou-actions{right:8px;bottom:90px}
  .sf-foryou-page .sf-foryou-more{right:10px;bottom:102px;width:min(300px,calc(100% - 82px))}
 }
+
+.sf-provider-search-status{margin:10px 0;padding:9px 12px;border:1px solid rgba(215,180,119,.22);border-radius:9px;background:rgba(18,16,12,.8);color:#d8c7a8;font-size:11px;line-height:1.4}
