@@ -799,11 +799,17 @@ body:before{opacity:.055}
 .sf-discover-search button{border:0;background:transparent;color:#d8ad68;font-size:24px;cursor:pointer;padding:2px 5px}
 
 
-/* Keep modal confirmation actions reachable above the mobile safe area. */
+/* Add real scrollable space after modal content so the final actions can be reached. */
+.sf-guidelines-page{
+ padding-bottom:calc(150px + env(safe-area-inset-bottom));
+}
+.sf-guidelines-content{
+ padding-bottom:calc(150px + env(safe-area-inset-bottom));
+}
 .sf-guidelines-content .sf-guidelines-done{
- position:sticky;
- bottom:calc(12px + env(safe-area-inset-bottom));
- z-index:3;
+ position:relative;
+ bottom:auto;
+ z-index:1;
  min-height:56px;
  margin-top:22px;
  padding:17px 20px;
@@ -811,4 +817,3 @@ body:before{opacity:.055}
  box-shadow:0 8px 26px #0008,0 2px 12px #d6ad6830;
  touch-action:manipulation;
 }
-.sf-library-content .sf-guidelines-done{margin-top:22px}
