@@ -75,11 +75,12 @@ export default function ForYouPage(){
     {current.embedUrl?<iframe key={current.id} src={playerUrl(current)} title={current.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<video key={current.id} src={current.videoUrl} autoPlay playsInline controls={false} poster={current.poster||undefined}/>}
    </div>
    <div className="sf-foryou-shade"/>
-   <div className="sf-foryou-info sf-foryou-info-top">
+   <div className="sf-foryou-top-mask" aria-hidden="true"/>
+   {current.aiGenerated&&<span className="sf-foryou-ai-label sf-foryou-ai-top">AI-generated</span>}
+   <div className="sf-foryou-info">
     <div className="sf-foryou-source-row">
      <span className="sf-foryou-source-avatar">{current.sourceName.slice(0,1).toUpperCase()}</span>
      <span className="sf-foryou-source-copy"><b>{current.sourceName}</b><small>{current.sourceCredit}</small></span>
-     {current.aiGenerated&&<span className="sf-foryou-ai-label">AI-generated</span>}
     </div>
     <span className="sf-foryou-kind">{current.kind} · {current.genre}</span>
     <h1>{current.title}</h1>
