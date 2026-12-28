@@ -833,3 +833,19 @@ body:before{opacity:.055}
 .sf-foryou-more-ai{color:#e7c78f!important;letter-spacing:.08em;text-transform:uppercase}
 .sf-foryou-more button:not(.sf-foryou-more-backdrop){border:1px solid rgba(215,180,119,.2);border-radius:8px;background:rgba(255,255,255,.04);color:#f4d8a2;padding:9px 10px;font-size:11px;text-align:left}
 @media(max-width:700px){.sf-foryou-more{right:10px;bottom:102px;width:min(300px,calc(100% - 82px));max-height:58dvh}}
+
+
+/* For You: clean playback surface; preserve the bottom metadata and More menu. */
+.sf-foryou-page .sf-foryou-shade,
+.sf-foryou-page .sf-foryou-top,
+.sf-foryou-page .sf-foryou-swipe-hint,
+.sf-foryou-page .sf-foryou-pager{display:none!important}
+.sf-foryou-page .sf-foryou-actions button:not(:last-child){display:none!important}
+.sf-foryou-page .sf-foryou-actions{z-index:12;right:14px;bottom:96px}
+.sf-foryou-page .sf-foryou-info{z-index:3}
+.sf-foryou-page .sf-foryou-more-backdrop{position:absolute;inset:0;z-index:8;border:0;background:transparent}
+.sf-foryou-page .sf-foryou-more{z-index:13;max-width:min(340px,calc(100% - 82px));max-height:58dvh;overflow-y:auto}
+@media(max-width:700px){
+ .sf-foryou-page .sf-foryou-actions{right:8px;bottom:90px}
+ .sf-foryou-page .sf-foryou-more{right:10px;bottom:102px;width:min(300px,calc(100% - 82px))}
+}
