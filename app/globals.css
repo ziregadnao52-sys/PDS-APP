@@ -705,3 +705,14 @@ body:before{opacity:.055}
  .sf-foryou-source-copy b{font-size:10px}
  .sf-foryou-source-copy small{font-size:8px}
 }
+
+
+/* Home featured cards: cinematic poster-only surface, no circular play control. */
+.sf-poster{min-height:250px;cursor:pointer}
+.sf-poster-copy{padding-right:4px}
+.sf-poster-copy small{display:block;font-size:9px;line-height:1.4;letter-spacing:.12em;color:#f0cf93}
+.sf-poster-copy h3{font-size:clamp(17px,2.1vw,22px);margin:7px 0 0}
+.sf-poster-tag{font-weight:700;letter-spacing:.16em}
+.sf-poster .sf-play{display:none!important}
+.sf-poster-wrap:focus-visible{outline:2px solid #f0ce91;outline-offset:4px;border-radius:14px}
+@media(max-width:700px){.sf-poster{height:230px;min-height:230px}.sf-poster-copy h3{font-size:18px}}
