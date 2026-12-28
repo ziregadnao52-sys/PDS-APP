@@ -14,9 +14,9 @@ export default function Dashboard() {
     <header className="sf-topbar"><Link href="/dashboard" className="sf-brand"><span className="sf-brand-mark"><img src="/zsa-logo.svg" alt="ZSA logo"/></span><span>ZSA <i>STUDIO</i></span></Link><Link href="/dashboard/settings" className="sf-avatar" aria-label="Settings">✦</Link></header>
     <div className="sf-content">
       <section className="sf-hero">
-        <div className="sf-eyebrow"><span className="sf-live-dot"/> YOUR NEXT STORY STARTS HERE</div>
-        <h1>Every story deserves<br/><em>the big screen.</em></h1>
-        <p>Imagine it. Write it. Bring every scene to life.</p>
+        <div className="sf-eyebrow"><span className="sf-live-dot"/> YOUR CINEMA, YOUR STORIES</div>
+        <h1>Stories that feel<br/><em>like the big screen.</em></h1>
+        <p>Explore films, discover short dramas, and create your next original.</p>
         <div className="sf-hero-actions"><Link href="/dashboard/create" className="sf-gold-btn">＋ Create Story <span>→</span></Link><Link href="/dashboard/movie" className="sf-ghost-btn">Open Movie Studio</Link></div>
         <div className="sf-hero-stamp">ZSA ORIGINALS <b>✦</b></div>
       </section>
