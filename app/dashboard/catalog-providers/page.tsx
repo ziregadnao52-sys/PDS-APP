@@ -73,10 +73,10 @@ export default function CatalogProvidersPage() {
   return <main className="sf-provider-page min-h-screen bg-slate-950 p-4 pb-24 text-white sm:p-8">
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="flex items-center justify-between gap-3">
-        <div><p className="text-xs tracking-[.25em] text-amber-400">ZSA · SETTINGS</p><h1 className="mt-2 text-2xl font-bold">Catalog / Video Providers</h1><p className="mt-1 text-sm text-slate-400">Internet Archive and PeerTube are enabled by default for live catalog search. Neither requires an API key for public videos.</p></div>
+        <div><p className="text-xs tracking-[.25em] text-amber-400">ZSA · SETTINGS</p><h1 className="mt-2 text-2xl font-bold">Catalog / Video Providers</h1><p className="mt-1 text-sm text-slate-400">Default providers: Internet Archive + PeerTube. Both are searched automatically in Discover title search and neither requires an API key for public videos.</p></div>
         <Link href="/dashboard" className="text-sm text-amber-300 underline">Back to Settings</Link>
       </header>
-      <section className="space-y-4 rounded-xl border border-amber-500/30 bg-slate-900 p-5">
+      <div className="flex flex-wrap gap-2"><span className="rounded-full border border-amber-400/40 bg-amber-950/40 px-3 py-1 text-xs text-amber-200">Default · Internet Archive</span><span className="rounded-full border border-amber-400/40 bg-amber-950/40 px-3 py-1 text-xs text-amber-200">Default · PeerTube</span></div><section className="space-y-4 rounded-xl border border-amber-500/30 bg-slate-900 p-5">
         <label className="block text-sm font-medium text-slate-200">Choose provider
           <select value={selected} onChange={e=>{setSelected(e.target.value);setStatus('')}} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white">
             {PROVIDERS.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
