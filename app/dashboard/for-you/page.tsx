@@ -20,8 +20,17 @@ async function getUploads():Promise<UploadRecord[]>{const db=await openDB();retu
 function toCatalogVideo(v:CatalogVideo):FeedVideo{return{id:v.id,title:v.title,videoUrl:v.videoUrl,embedUrl:v.embedUrl,sourceUrl:v.sourceUrl,genre:v.genre,kind:v.kind,duration:v.duration,description:v.id==='ai-the-prompter'?'A psychological sci-fi short film made with AI-generated imagery, voice and sound.':v.description,poster:v.poster,sourceName:v.id==='ai-the-prompter'?'Midnight Monkeys':(v.episode||'ZSA Collection').split(' · ')[0],sourceCredit:v.id==='ai-the-prompter'?'Higgsfield AI Film Festival':(v.episode||'ZSA Collection').split(' · ').slice(1).join(' · '),aiGenerated:true,createdAt:v.createdAt}}
 function playerUrl(v:FeedVideo){if(!v.embedUrl)return '';try{const u=new URL(v.embedUrl);u.searchParams.set('autoplay','1');u.searchParams.set('mute','0');u.searchParams.set('controls','0');u.searchParams.set('playsinline','1');u.searchParams.set('rel','0');u.searchParams.set('modestbranding','1');u.searchParams.set('iv_load_policy','3');return u.toString()}catch{return v.embedUrl}}
 
+// Randomize the feed once per session, without repeating a video until the shuffled list is exhausted.
+function shuffleFeed(videos:FeedVideo[]):FeedVideo[]{
+ const result=[...videos]
+ for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}
+ const firstPrompter=result[0]?.id==='ai-the-prompter'?result.findIndex(v=>v.id!=='ai-the-prompter'):-1
+ if(firstPrompter>0)[result[0],result[firstPrompter]]=[result[firstPrompter],result[0]]
+ return result
+}
+
 export default function ForYouPage(){
- const [items,setItems]=useState<FeedVideo[]>(forYouCatalog.map(toCatalogVideo))
+ const [items,setItems]=useState<FeedVideo[]>(()=>shuffleFeed(forYouCatalog.map(toCatalogVideo)))
  const [index,setIndex]=useState(0)
  const [likes,setLikes]=useState<Record<string,boolean>>({})
  const [dislikes,setDislikes]=useState<Record<string,boolean>>({})
@@ -44,9 +53,15 @@ export default function ForYouPage(){
   }catch{}
   const catalog=forYouCatalog.map(toCatalogVideo)
   const unique=new Map<string,FeedVideo>()
-  // Keep the featured film first, then include every generated and confirmed uploaded video.
+  // Combine the full catalog with generated and confirmed uploads, then shuffle only when the feed changes.
   ;[...catalog,...generated,...uploads].forEach(v=>{if(v.id&&!unique.has(v.id))unique.set(v.id,v)})
-  setItems([...unique.values()])
+  const next=[...unique.values()]
+  setItems(previous=>{
+   const previousIds=previous.map(v=>v.id).sort().join('|')
+   const nextIds=next.map(v=>v.id).sort().join('|')
+   if(previousIds===nextIds)return previous
+   return shuffleFeed(next)
+  })
  },[])
 
  useEffect(()=>{
