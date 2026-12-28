@@ -662,3 +662,8 @@ body:before{opacity:.055}
  .sf-foryou-actions button{font-size:8px}
  .sf-foryou-info p{max-width:230px}
 }
+
+/* Minimal For You metadata: hide titles/source overlays and keep AI label subtle. */
+.sf-foryou-ai-label{display:inline-flex;align-items:center;width:max-content;padding:4px 7px;border:1px solid rgba(244,216,162,.28);border-radius:4px;background:rgba(0,0,0,.28);color:rgba(244,216,162,.82);font-size:8px;line-height:1;letter-spacing:.12em;text-transform:uppercase;text-shadow:none}
+.sf-foryou-info .sf-foryou-kind{font-size:9px;letter-spacing:.08em;color:rgba(244,216,162,.9)}
+.sf-foryou-info p{font-size:11px;line-height:1.4;color:rgba(255,255,255,.88)}
