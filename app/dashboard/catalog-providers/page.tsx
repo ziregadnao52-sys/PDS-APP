@@ -1,0 +1,95 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import BottomNav from '../bottom-nav'
+
+type CatalogProvider = { id: string; name: string; keyLabel: string; detail: string; needsKey: boolean; keyUrl: string }
+const PROVIDERS: CatalogProvider[] = [
+  { id: 'youtube', name: 'YouTube Data API v3', keyLabel: 'API Key', detail: 'Public video search and metadata. Google Cloud quota applies.', needsKey: true, keyUrl: 'https://console.cloud.google.com/' },
+  { id: 'dailymotion', name: 'Dailymotion', keyLabel: 'API credentials / access token', detail: 'Public video discovery subject to Dailymotion API access and limits.', needsKey: true, keyUrl: 'https://developers.dailymotion.com/' },
+  { id: 'archive', name: 'Internet Archive', keyLabel: 'No API key required for public metadata', detail: 'Search public archive metadata; verify each item’s rights and playback availability.', needsKey: false, keyUrl: 'https://archive.org/developers/' },
+  { id: 'peertube', name: 'PeerTube', keyLabel: 'Instance URL (no key for public videos)', detail: 'Public catalog access depends on the selected PeerTube instance.', needsKey: false, keyUrl: 'https://docs.joinpeertube.org/api-rest-reference.html' },
+]
+const STORAGE = 'zsa-catalog-provider-settings-v1'
+const KEY_STORAGE = 'zsa-catalog-provider-session-key-v1'
+
+async function vaultKey() {
+  let raw = sessionStorage.getItem(KEY_STORAGE)
+  if (!raw) {
+    const bytes = crypto.getRandomValues(new Uint8Array(32))
+    raw = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+    sessionStorage.setItem(KEY_STORAGE, raw)
+  }
+  const bytes = new Uint8Array(raw.match(/.{2}/g)!.map(x => parseInt(x, 16)))
+  return crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['encrypt', 'decrypt'])
+}
+async function readSettings(): Promise<Record<string, string>> {
+  const packedText = localStorage.getItem(STORAGE)
+  if (!packedText || !sessionStorage.getItem(KEY_STORAGE)) return {}
+  try {
+    const packed = Uint8Array.from(atob(packedText), c => c.charCodeAt(0))
+    const key = await vaultKey()
+    const clear = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: packed.slice(0, 12) }, key, packed.slice(12))
+    return JSON.parse(new TextDecoder().decode(clear)) || {}
+  } catch { return {} }
+}
+async function writeSettings(values: Record<string, string>) {
+  const key = await vaultKey()
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(values)))
+  const bytes = new Uint8Array(encrypted)
+  const packed = new Uint8Array(iv.length + bytes.length)
+  packed.set(iv); packed.set(bytes, iv.length)
+  localStorage.setItem(STORAGE, btoa(String.fromCharCode(...packed)))
+}
+
+export default function CatalogProvidersPage() {
+  const [selected, setSelected] = useState('youtube')
+  const [values, setValues] = useState<Record<string, string>>({})
+  const [draft, setDraft] = useState('')
+  const [status, setStatus] = useState('')
+  const [loaded, setLoaded] = useState(false)
+  const provider = PROVIDERS.find(p => p.id === selected) || PROVIDERS[0]
+
+  useEffect(() => { readSettings().then(v => { setValues(v); setLoaded(true) }) }, [])
+  useEffect(() => { setDraft(values[selected] || '') }, [selected, values])
+
+  const save = async () => {
+    const next = { ...values, [selected]: draft.trim() }
+    if (provider.needsKey && !draft.trim()) { setStatus('Ilagay muna ang credentials ng provider.'); return }
+    if (!provider.needsKey && selected === 'peertube' && draft.trim() && !/^https?:\/\//i.test(draft.trim())) { setStatus('Ilagay ang valid na PeerTube instance URL.'); return }
+    await writeSettings(next)
+    setValues(next)
+    setStatus(provider.needsKey ? provider.name + ' credentials saved in this browser session.' : (draft.trim() ? provider.name + ' setting saved.' : provider.name + ' does not require an API key.'))
+  }
+  const remove = async () => {
+    const next = { ...values }
+    delete next[selected]
+    await writeSettings(next)
+    setValues(next); setDraft(''); setStatus(provider.name + ' credentials cleared.')
+  }
+
+  return <main className="sf-provider-page min-h-screen bg-slate-950 p-4 pb-24 text-white sm:p-8">
+    <div className="mx-auto max-w-3xl space-y-6">
+      <header className="flex items-center justify-between gap-3">
+        <div><p className="text-xs tracking-[.25em] text-amber-400">ZSA · SETTINGS</p><h1 className="mt-2 text-2xl font-bold">Catalog / Video Providers</h1><p className="mt-1 text-sm text-slate-400">API credentials for discovering public video catalog entries.</p></div>
+        <Link href="/dashboard" className="text-sm text-amber-300 underline">Back to Settings</Link>
+      </header>
+      <section className="space-y-4 rounded-xl border border-amber-500/30 bg-slate-900 p-5">
+        <label className="block text-sm font-medium text-slate-200">Choose provider
+          <select value={selected} onChange={e=>{setSelected(e.target.value);setStatus('')}} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white">
+            {PROVIDERS.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+        <div className="rounded-lg bg-slate-800/70 p-3"><p className="font-semibold text-amber-300">{provider.name}</p><p className="mt-1 text-sm text-slate-300">{provider.detail}</p><a className="mt-2 inline-block text-sm text-amber-200 underline" href={provider.keyUrl} target="_blank" rel="noreferrer">Official developer page ↗</a></div>
+        {provider.needsKey ? <label className="block text-sm font-medium text-slate-200">{provider.keyLabel}<input type="password" autoComplete="off" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Paste provider credentials" className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white" /></label> : <label className="block text-sm font-medium text-slate-200">{provider.keyLabel}{selected==='peertube'&&<input type="url" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="https://your-instance.example" className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white" />}</label>}
+        <div className="flex flex-wrap gap-2"><button type="button" onClick={save} disabled={!loaded} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 disabled:opacity-50">Save Provider</button><button type="button" onClick={remove} disabled={!loaded} className="rounded-lg border border-slate-600 px-4 py-2 text-slate-200 disabled:opacity-50">Clear</button></div>
+        {status&&<p role="status" className="text-sm text-amber-200">{status}</p>}
+      </section>
+      <section className="rounded-xl border border-slate-800 bg-slate-900 p-5"><h2 className="font-semibold">Saved provider status</h2><ul className="mt-3 space-y-2 text-sm">{PROVIDERS.map(p=><li key={p.id} className="flex justify-between gap-3 border-b border-slate-800 pb-2"><span>{p.name}</span><span className={values[p.id]?'text-emerald-300':'text-slate-500'}>{values[p.id]?'Configured':'Not configured'}</span></li>)}</ul></section>
+      <p className="rounded-lg border border-amber-500/20 bg-amber-950/30 p-3 text-xs leading-5 text-amber-100">Important: this page stores credentials locally in this browser session and does not send them to a provider. Catalog search, connection testing, and automatic importing still require server-side provider adapters. Saving a key does not mean the provider is connected or that video playback is verified. Keep keys private; never paste them into chat or public code.</p>
+    </div>
+    <BottomNav />
+  </main>
+}
