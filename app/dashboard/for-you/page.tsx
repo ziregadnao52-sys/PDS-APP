@@ -5,7 +5,7 @@ import type {TouchEvent,WheelEvent} from 'react'
 import BottomNav from '../bottom-nav'
 import {forYouCatalog,type CatalogVideo} from '../video-catalog'
 
-type FeedVideo={id:string;title:string;videoUrl:string;embedUrl?:string;sourceUrl?:string;genre:string;kind:string;duration:string;description:string;poster:string;sourceName:string;aiGenerated:boolean;createdAt?:string}
+type FeedVideo={id:string;title:string;videoUrl:string;embedUrl?:string;sourceUrl?:string;genre:string;kind:string;duration:string;description:string;poster:string;sourceName:string;sourceCredit:string;aiGenerated:boolean;createdAt?:string}
 type UploadRecord={id:string;title:string;genre:string;kind:string;duration:string;description:string;createdAt:string;blob:Blob;aiConfirmed?:boolean}
 const KEY='storyforge-generated-videos-v1'
 const WATCH='storyforge-watch-progress-v1'
@@ -17,7 +17,7 @@ const DB='storyforge-discover-db'
 function readJSON<T>(key:string,fallback:T):T{try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback}catch{return fallback}}
 function openDB():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('uploads'))req.result.createObjectStore('uploads',{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function getUploads():Promise<UploadRecord[]>{const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction('uploads').objectStore('uploads').getAll();req.onsuccess=()=>resolve(req.result as UploadRecord[]);req.onerror=()=>reject(req.error)})}
-function toCatalogVideo(v:CatalogVideo):FeedVideo{return{id:v.id,title:v.title,videoUrl:v.videoUrl,embedUrl:v.embedUrl,sourceUrl:v.sourceUrl,genre:v.genre,kind:v.kind,duration:v.duration,description:v.id==='ai-the-prompter'?'A psychological sci-fi short film made with AI-generated imagery, voice and sound.':v.description,poster:v.poster,sourceName:v.id==='ai-the-prompter'?'Midnight Monkeys':(v.episode||'ZSA Collection').split(' · ')[0],aiGenerated:true,createdAt:v.createdAt}}
+function toCatalogVideo(v:CatalogVideo):FeedVideo{return{id:v.id,title:v.title,videoUrl:v.videoUrl,embedUrl:v.embedUrl,sourceUrl:v.sourceUrl,genre:v.genre,kind:v.kind,duration:v.duration,description:v.id==='ai-the-prompter'?'A psychological sci-fi short film made with AI-generated imagery, voice and sound.':v.description,poster:v.poster,sourceName:v.id==='ai-the-prompter'?'Midnight Monkeys':(v.episode||'ZSA Collection').split(' · ')[0],sourceCredit:v.id==='ai-the-prompter'?'Higgsfield AI Film Festival':(v.episode||'ZSA Collection').split(' · ').slice(1).join(' · '),aiGenerated:true,createdAt:v.createdAt}}
 function playerUrl(v:FeedVideo){if(!v.embedUrl)return '';try{const u=new URL(v.embedUrl);u.searchParams.set('autoplay','1');u.searchParams.set('mute','0');u.searchParams.set('controls','0');u.searchParams.set('playsinline','1');u.searchParams.set('rel','0');u.searchParams.set('modestbranding','1');u.searchParams.set('iv_load_policy','3');return u.toString()}catch{return v.embedUrl}}
 
 export default function ForYouPage(){
@@ -33,14 +33,14 @@ export default function ForYouPage(){
  const current=items[index]
 
  const refreshFeed=useCallback(async()=>{
-  const generated=readJSON<any[]>(KEY,[]).filter(v=>v?.videoUrl).map(v=>({id:String(v.id),title:v.title||'Untitled AI Story',videoUrl:v.videoUrl,genre:v.genre||'Original',kind:'AI Story',duration:v.duration?String(v.duration)+'s':'AI video',description:'An original video from your ZSA studio.',poster:'',sourceName:'ZSA Creator',aiGenerated:true,createdAt:v.createdAt} as FeedVideo))
+  const generated=readJSON<any[]>(KEY,[]).filter(v=>v?.videoUrl).map(v=>({id:String(v.id),title:v.title||'Untitled AI Story',videoUrl:v.videoUrl,genre:v.genre||'Original',kind:'AI Story',duration:v.duration?String(v.duration)+'s':'AI video',description:'An original video from your ZSA studio.',poster:'',sourceName:'ZSA Creator',sourceCredit:'Original ZSA creation',aiGenerated:true,createdAt:v.createdAt} as FeedVideo))
   let uploads:FeedVideo[]=[]
   try{
    const rows=await getUploads()
    const valid=rows.filter(v=>v.aiConfirmed===true&&v.blob instanceof Blob)
    const liveIds=new Set(valid.map(v=>v.id))
    Object.entries(uploadUrls.current).forEach(([id,url])=>{if(!liveIds.has(id)){URL.revokeObjectURL(url);delete uploadUrls.current[id]}})
-   uploads=valid.map(v=>{if(!uploadUrls.current[v.id])uploadUrls.current[v.id]=URL.createObjectURL(v.blob);return{id:v.id,title:v.title||'Uploaded video',videoUrl:uploadUrls.current[v.id],genre:v.genre||'Original',kind:v.kind||'Short Drama',duration:v.duration||'Uploaded',description:v.description||'User-uploaded video.',poster:'',sourceName:'ZSA Upload',aiGenerated:true,createdAt:v.createdAt}})
+   uploads=valid.map(v=>{if(!uploadUrls.current[v.id])uploadUrls.current[v.id]=URL.createObjectURL(v.blob);return{id:v.id,title:v.title||'Uploaded video',videoUrl:uploadUrls.current[v.id],genre:v.genre||'Original',kind:v.kind||'Short Drama',duration:v.duration||'Uploaded',description:v.description||'User-uploaded video.',poster:'',sourceName:'ZSA Upload',sourceCredit:'Uploaded to ZSA',aiGenerated:true,createdAt:v.createdAt}})
   }catch{}
   const catalog=forYouCatalog.map(toCatalogVideo)
   const unique=new Map<string,FeedVideo>()
@@ -75,9 +75,14 @@ export default function ForYouPage(){
     {current.embedUrl?<iframe key={current.id} src={playerUrl(current)} title={current.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<video key={current.id} src={current.videoUrl} autoPlay playsInline controls={false} poster={current.poster||undefined}/>}
    </div>
    <div className="sf-foryou-shade"/>
-   <div className="sf-foryou-info">
-    {current.aiGenerated&&<span className="sf-foryou-ai-label">AI-generated</span>}
+   <div className="sf-foryou-info sf-foryou-info-top">
+    <div className="sf-foryou-source-row">
+     <span className="sf-foryou-source-avatar">{current.sourceName.slice(0,1).toUpperCase()}</span>
+     <span className="sf-foryou-source-copy"><b>{current.sourceName}</b><small>{current.sourceCredit}</small></span>
+     {current.aiGenerated&&<span className="sf-foryou-ai-label">AI-generated</span>}
+    </div>
     <span className="sf-foryou-kind">{current.kind} · {current.genre}</span>
+    <h1>{current.title}</h1>
     <p>{current.id==='ai-the-prompter'?'A psychological sci-fi short film made with AI-generated imagery, voice and sound.':current.description}</p>
    </div>
    <aside className="sf-foryou-actions" aria-label="Video actions">
