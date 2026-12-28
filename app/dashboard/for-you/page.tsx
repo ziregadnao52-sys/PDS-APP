@@ -4,6 +4,7 @@ import {useCallback,useEffect,useRef,useState} from 'react'
 import type {TouchEvent,WheelEvent} from 'react'
 import BottomNav from '../bottom-nav'
 import {forYouCatalog,type CatalogVideo} from '../video-catalog'
+import { fetchPublicVideos } from '../../../lib/public-video-library'
 
 type FeedVideo={id:string;title:string;videoUrl:string;embedUrl?:string;sourceUrl?:string;genre:string;kind:string;duration:string;description:string;poster:string;sourceName:string;sourceCredit:string;aiGenerated:boolean;createdAt?:string}
 type UploadRecord={id:string;title:string;genre:string;kind:string;duration:string;description:string;createdAt:string;blob:Blob;aiConfirmed?:boolean}
@@ -51,10 +52,15 @@ export default function ForYouPage(){
    Object.entries(uploadUrls.current).forEach(([id,url])=>{if(!liveIds.has(id)){URL.revokeObjectURL(url);delete uploadUrls.current[id]}})
    uploads=valid.map(v=>{if(!uploadUrls.current[v.id])uploadUrls.current[v.id]=URL.createObjectURL(v.blob);return{id:v.id,title:v.title||'Uploaded video',videoUrl:uploadUrls.current[v.id],genre:v.genre||'Original',kind:v.kind||'Short Drama',duration:v.duration||'Uploaded',description:v.description||'User-uploaded video.',poster:'',sourceName:'ZSA Upload',sourceCredit:'Uploaded to ZSA',aiGenerated:true,createdAt:v.createdAt}})
   }catch{}
+  let publicUploads:FeedVideo[]=[]
+  try{
+   const rows=await fetchPublicVideos()
+   publicUploads=rows.map(v=>({id:v.id,title:v.title,videoUrl:v.video_url,genre:v.genre||'Original',kind:v.kind,duration:'Uploaded video',description:v.description||'Public video shared by a ZSA creator.',poster:'',sourceName:v.uploader_name,sourceCredit:'Community upload',aiGenerated:false,createdAt:v.created_at}))
+  }catch{}
   const catalog=forYouCatalog.map(toCatalogVideo)
   const unique=new Map<string,FeedVideo>()
   // Combine the full catalog with generated and confirmed uploads, then shuffle only when the feed changes.
-  ;[...catalog,...generated,...uploads].forEach(v=>{if(v.id&&!unique.has(v.id))unique.set(v.id,v)})
+  ;[...catalog,...generated,...uploads,...publicUploads].forEach(v=>{if(v.id&&!unique.has(v.id))unique.set(v.id,v)})
   const next=[...unique.values()]
   setItems(previous=>{
    const previousIds=previous.map(v=>v.id).sort().join('|')
