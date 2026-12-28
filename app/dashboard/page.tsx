@@ -11,14 +11,14 @@ const trending = [
 
 export default function Dashboard() {
   return <main className="sf-shell">
-    <header className="sf-topbar"><Link href="/dashboard" className="sf-brand"><span className="sf-brand-mark">S</span><span>STORYFORGE <i>STUDIO</i></span></Link><Link href="/dashboard/settings" className="sf-avatar" aria-label="Settings">✦</Link></header>
+    <header className="sf-topbar"><Link href="/dashboard" className="sf-brand"><span className="sf-brand-mark"><img src="/zsa-logo.svg" alt="ZSA logo"/></span><span>ZSA <i>STUDIO</i></span></Link><Link href="/dashboard/settings" className="sf-avatar" aria-label="Settings">✦</Link></header>
     <div className="sf-content">
       <section className="sf-hero">
         <div className="sf-eyebrow"><span className="sf-live-dot"/> YOUR NEXT STORY STARTS HERE</div>
         <h1>Every story deserves<br/><em>the big screen.</em></h1>
         <p>Imagine it. Write it. Bring every scene to life.</p>
         <div className="sf-hero-actions"><Link href="/dashboard/create" className="sf-gold-btn">＋ Create Story <span>→</span></Link><Link href="/dashboard/movie" className="sf-ghost-btn">Open Movie Studio</Link></div>
-        <div className="sf-hero-stamp">STORYFORGE ORIGINALS <b>✦</b></div>
+        <div className="sf-hero-stamp">ZSA ORIGINALS <b>✦</b></div>
       </section>
       <section className="sf-section"><div className="sf-section-head"><div><span className="sf-kicker">YOUR WORKSPACE</span><h2>Pick up where you left off</h2></div><Link href="/dashboard/discover">My library ↗</Link></div>
         <div className="sf-feature-grid"><Link href="/dashboard/create" className="sf-feature sf-create-card"><span className="sf-feature-icon">✧</span><b>Start a new story</b><small>Turn an idea into a cinematic experience.</small><span className="sf-feature-link">CREATE NOW ↗</span></Link><Link href="/dashboard/movie" className="sf-feature sf-movie-card"><span className="sf-feature-icon">▻</span><b>AI Video Generator</b><small>Generate scenes and build your episode.</small><span className="sf-feature-link">OPEN STUDIO ↗</span></Link></div>
