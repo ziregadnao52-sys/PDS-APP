@@ -815,3 +815,20 @@ body:before{opacity:.055}
  box-shadow:0 8px 26px #0008,0 2px 12px #d6ad6830;
  touch-action:manipulation;
 }
+
+
+/* For You: keep the video and bottom details clean; reveal extra metadata only from More. */
+.sf-foryou-shade,.sf-foryou-ai-top,.sf-foryou-ai-label{display:none!important}
+.sf-foryou-more-backdrop{position:absolute;inset:0;z-index:8;width:100%;height:100%;border:0;background:transparent;padding:0}
+.sf-foryou-more{position:absolute;z-index:10;right:12px;bottom:108px;width:min(310px,calc(100% - 88px));max-height:min(62dvh,520px);overflow-y:auto;display:grid;gap:10px;padding:14px;border:1px solid rgba(215,180,119,.48);border-radius:14px;background:rgba(13,14,17,.97);box-shadow:0 14px 42px rgba(0,0,0,.55);backdrop-filter:blur(16px)}
+.sf-foryou-more-profile{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sf-foryou-more-avatar{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid rgba(244,216,162,.55);border-radius:50%;background:#211a11;color:#f4d8a2;font-weight:700}
+.sf-foryou-more-profile div{min-width:0;display:grid;gap:3px}
+.sf-foryou-more-profile strong{font-size:12px;color:#fff;overflow-wrap:anywhere}
+.sf-foryou-more-profile small,.sf-foryou-more-details span,.sf-foryou-more-ai{font-size:10px;color:#c9bda9;overflow-wrap:anywhere}
+.sf-foryou-more-details{display:grid;gap:7px}
+.sf-foryou-more-details>strong{font:600 17px/1.25 Georgia,serif;color:#fff;overflow-wrap:anywhere}
+.sf-foryou-more-details p{margin:0;font-size:11px;line-height:1.5;color:#e5dfd4;overflow-wrap:anywhere}
+.sf-foryou-more-ai{color:#e7c78f!important;letter-spacing:.08em;text-transform:uppercase}
+.sf-foryou-more button:not(.sf-foryou-more-backdrop){border:1px solid rgba(215,180,119,.2);border-radius:8px;background:rgba(255,255,255,.04);color:#f4d8a2;padding:9px 10px;font-size:11px;text-align:left}
+@media(max-width:700px){.sf-foryou-more{right:10px;bottom:102px;width:min(300px,calc(100% - 82px));max-height:58dvh}}
