@@ -171,7 +171,7 @@ export default function MovieStudioPage() {
   return <main className="sf-movie-page min-h-screen bg-slate-950 text-slate-100">
     <header className="border-b border-slate-800 px-4 py-4">
       <div className="mx-auto flex max-w-5xl items-center justify-between">
-        <div><p className="text-xl font-bold">🎬 StoryForge Movie Studio</p><p className="text-xs text-slate-400">Scene-by-scene video generation</p></div>
+        <div><p className="text-xl font-bold">🎬 ZSA Movie Studio</p><p className="text-xs text-slate-400">Scene-by-scene video generation</p></div>
         <Link href="/dashboard" className="text-sm text-indigo-300 underline">Back to dashboard</Link>
       </div>
     </header>
