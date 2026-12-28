@@ -20,10 +20,10 @@ export default function Dashboard() {
         <div className="sf-hero-actions"><Link href="/dashboard/create" className="sf-gold-btn">＋ Create Story <span>→</span></Link><Link href="/dashboard/movie" className="sf-ghost-btn">Open Movie Studio</Link></div>
         <div className="sf-hero-stamp">ZSA ORIGINALS <b>✦</b></div>
       </section>
-      <section className="sf-section"><div className="sf-section-head"><div><span className="sf-kicker">YOUR WORKSPACE</span><h2>Pick up where you left off</h2></div><Link href="/dashboard/discover">My library ↗</Link></div>
+      <section className="sf-section"><div className="sf-section-head"><div><span className="sf-kicker">YOUR WORKSPACE</span><h2>Pick up where you left off</h2></div></div>
         <div className="sf-feature-grid"><Link href="/dashboard/create" className="sf-feature sf-create-card"><span className="sf-feature-icon">✧</span><b>Start a new story</b><small>Turn an idea into a cinematic experience.</small><span className="sf-feature-link">CREATE NOW ↗</span></Link><Link href="/dashboard/movie" className="sf-feature sf-movie-card"><span className="sf-feature-icon">▻</span><b>AI Video Generator</b><small>Generate scenes and build your episode.</small><span className="sf-feature-link">OPEN STUDIO ↗</span></Link></div>
       </section>
-      <section className="sf-section"><div className="sf-section-head"><div><span className="sf-kicker">CURATED FOR YOU</span><h2>Featured AI short films</h2></div><Link href="/dashboard/discover">Explore all ↗</Link></div>
+      <section className="sf-section"><div className="sf-section-head"><div><span className="sf-kicker">CURATED FOR YOU</span><h2>Featured AI short films</h2></div></div>
         <div className="sf-poster-row">{trending.map(item=><Link href={'/dashboard/discover?play='+encodeURIComponent(item.id)} className="sf-poster-wrap" key={item.id} aria-label={'Play '+item.title}><div className="sf-poster" style={{backgroundImage:'linear-gradient(0deg,rgba(0,0,0,.94),rgba(0,0,0,.08) 75%),url("'+item.poster+'")'}}><span className="sf-poster-tag">{item.tag}</span><div className="sf-poster-copy"><small>{item.genre}</small><h3>{item.title}</h3></div></div></Link>)}</div>
       </section>
       <section className="sf-section sf-callout"><div><span className="sf-kicker">CREATOR TOOLS</span><h2>Your universe. Your stories.</h2><p>Manage your providers, tune video preferences, and get help whenever you need it.</p></div><Link href="/dashboard/settings">Explore settings ↗</Link></section>
