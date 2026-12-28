@@ -33,6 +33,7 @@ function shuffleFeed(videos:FeedVideo[]):FeedVideo[]{
 
 function rankFeed(videos:FeedVideo[],likes:Record<string,boolean>,dislikes:Record<string,boolean>,saved:string[],watched:Record<string,number>):FeedVideo[]{
  const affinity=new Map<string,number>()
+ const originalOrder=new Map(videos.map((video,index)=>[video.id,index]))
  const add=(v:FeedVideo,weight:number)=>{for(const tag of [v.genre,v.kind]){const key=String(tag||'').trim().toLowerCase();if(key)affinity.set(key,(affinity.get(key)||0)+weight)}}
  videos.forEach(v=>{if(likes[v.id])add(v,3);if(saved.includes(v.id))add(v,2);if(dislikes[v.id])add(v,-5)})
  return [...videos].sort((a,b)=>{
@@ -42,7 +43,7 @@ function rankFeed(videos:FeedVideo[],likes:Record<string,boolean>,dislikes:Recor
    const seen=watched[v.id]||0
    return preference-(seen?Math.min(4,1+seen*.5):0)+(likes[v.id]?2:0)+(saved.includes(v.id)?1:0)-(dislikes[v.id]?8:0)
   }
-  return score(b)-score(a)||a.id.localeCompare(b.id)
+  return score(b)-score(a)||(originalOrder.get(a.id)||0)-(originalOrder.get(b.id)||0)
  })
 }
 
