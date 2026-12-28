@@ -38,8 +38,9 @@ function safeHttpUrl(value: unknown): string {
 }
 
 async function searchArchive(query: string): Promise<Result[]> {
+  const archiveTerm = query.replace(/[\\+&|!(){}\\[\\]^"~*?:\\/]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 80)
   const params = new URLSearchParams({
-    q: `mediatype:movies AND (title:${query} OR description:${query})`,
+    q: `mediatype:movies AND title:"${archiveTerm}"`,
     'fl[]': 'identifier,title,description,creator,year',
     rows: '10',
     page: '1',
@@ -58,7 +59,7 @@ async function searchArchive(query: string): Promise<Result[]> {
       if (!metaResponse.ok) return null
       const metadata = await metaResponse.json()
       const files = Array.isArray(metadata?.files) ? metadata.files : []
-      const file = files.find((item: any) => VIDEO_EXT.test(cleanText(item?.name)) && item?.private !== 'true' && Number(item?.size || 1) > 0)
+      const file = files.find((item: any) => VIDEO_EXT.test(cleanText(item?.name)) && !item?.private && Number(item?.size || 1) > 0)
       if (!file?.name) return null
       const videoUrl = `https://archive.org/download/${encodeURIComponent(identifier)}/${cleanText(file.name).split('/').map(encodeURIComponent).join('/')}`
       return {
@@ -112,7 +113,7 @@ async function searchPeerTube(query: string, instanceInput: string): Promise<Res
       views: 'PeerTube',
       createdAt: cleanText(video.publishedAt) || undefined,
       description: cleanText(video.description, 'Public video hosted on PeerTube.'),
-      poster: safeHttpUrl(video.thumbnailPath),
+      poster: safeHttpUrl(video.thumbnailPath) || (typeof video.thumbnailPath === 'string' ? safeHttpUrl(new URL(video.thumbnailPath, instance).toString()) : ''),
       source: 'sample',
       episode: `PEERTUBE · ${cleanText(video.channel?.displayName || video.channel?.name || video.account?.displayName || video.account?.name, 'PUBLIC CREATOR')}`,
     }
