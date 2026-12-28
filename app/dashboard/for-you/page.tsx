@@ -78,12 +78,9 @@ export default function ForYouPage(){
    <div className="sf-foryou-top-mask" aria-hidden="true"/>
    {current.aiGenerated&&<span className="sf-foryou-ai-label sf-foryou-ai-top">AI-generated</span>}
    <div className="sf-foryou-info">
-    <div className="sf-foryou-source-row">
-     <span className="sf-foryou-source-avatar">{current.sourceName.slice(0,1).toUpperCase()}</span>
-     <span className="sf-foryou-source-copy"><b>{current.sourceName}</b><small>{current.sourceCredit}</small></span>
-    </div>
-    <span className="sf-foryou-kind">{current.kind} · {current.genre}</span>
     <h1>{current.title}</h1>
+    <div className="sf-foryou-uploader">{current.sourceName}</div>
+    <span className="sf-foryou-kind">{current.kind} · {current.genre}</span>
     <p>{current.id==='ai-the-prompter'?'A psychological sci-fi short film made with AI-generated imagery, voice and sound.':current.description}</p>
    </div>
    <aside className="sf-foryou-actions" aria-label="Video actions">
