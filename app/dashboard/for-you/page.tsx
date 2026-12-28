@@ -106,11 +106,11 @@ export default function ForYouPage(){
     <button onClick={toggleDislike} className={dislikes[current.id]?'active':''} aria-label="Dislike"><svg viewBox="0 0 24 24"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8c1.5 0 2.5-1.2 2.2-2.7L13 14h5.8a2 2 0 0 0 2-2.4l-1.5-7A2 2 0 0 0 17.3 3H7"/></svg><span>Dislike</span></button>
     <button onClick={share} aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg><span>Share</span></button>
     <button onClick={toggleSave} className={saved.includes(current.id)?'active':''} aria-label="Save"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg><span>{saved.includes(current.id)?'Saved':'Save'}</span></button>
-    <button onClick={()=>setMore(v=>!v)} aria-label="More"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg><span>More</span></button>
+    <button onClick={()=>setMore(v=>!v)} aria-label="More" aria-expanded={more} aria-controls="sf-foryou-more-menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg><span>More</span></button>
    </aside>
    {more&&<>
     <button className="sf-foryou-more-backdrop" aria-label="Close video information" onClick={()=>setMore(false)}/>
-    <div className="sf-foryou-more" role="dialog" aria-label="Video information" onClick={e=>e.stopPropagation()}>
+    <div id="sf-foryou-more-menu" className="sf-foryou-more" role="dialog" aria-label="Video information" onClick={e=>e.stopPropagation()}>
      <div className="sf-foryou-more-profile"><span className="sf-foryou-more-avatar">{(current.sourceName||'Z').trim().charAt(0).toUpperCase()}</span><div><strong>{current.sourceName||'Unknown creator'}</strong><small>{current.sourceCredit||'Video source'}</small></div></div>
      <div className="sf-foryou-more-details">
       <strong>{current.title}</strong>
