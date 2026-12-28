@@ -716,3 +716,12 @@ body:before{opacity:.055}
 .sf-poster .sf-play{display:none!important}
 .sf-poster-wrap:focus-visible{outline:2px solid #f0ce91;outline-offset:4px;border-radius:14px}
 @media(max-width:700px){.sf-poster{height:230px;min-height:230px}.sf-poster-copy h3{font-size:18px}}
+
+
+/* For You metadata order: title, uploader, genre, description. No profile avatar. */
+.sf-foryou-info{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.sf-foryou-info h1{order:1}
+.sf-foryou-uploader{order:2;font-size:12px;font-weight:650;line-height:1.3;color:#f1dfbf;letter-spacing:.015em}
+.sf-foryou-info .sf-foryou-kind{order:3;display:block;margin:0;font-size:10px;letter-spacing:.06em;color:#f4d8a2}
+.sf-foryou-info p{order:4;margin:1px 0 0;font-size:11px;line-height:1.45;color:rgba(255,255,255,.9);max-width:580px}
+@media(max-width:700px){.sf-foryou-uploader{font-size:11px}.sf-foryou-info .sf-foryou-kind{font-size:9px}.sf-foryou-info p{font-size:10px;line-height:1.4}}
