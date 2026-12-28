@@ -251,20 +251,20 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="sf-creator-page min-h-screen bg-gradient-to-b from-slate-50 to-white">
-      <header className="bg-white shadow-sm border-b">
+    <div className="sf-creator-page min-h-screen bg-[#090909] text-white">
+      <header className="border-b border-[#302719] bg-[#11100e] shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             <div className="flex flex-wrap items-center gap-3">
-            <Link href="/dashboard/providers" className="text-sm text-indigo-600 underline">Video Providers / BYOK</Link>
+            <Link href="/dashboard/providers" className="text-sm text-amber-300 underline">Video Providers / BYOK</Link>
             <Link href="/dashboard/movie" className="text-sm text-indigo-600 underline">Movie Studio</Link>
-            <Link href="/dashboard" className="text-xl font-bold text-indigo-600 sm:text-2xl">
+            <Link href="/dashboard" className="text-xl font-bold text-amber-300 sm:text-2xl">
               🎬 ZSA Creator
             </Link>
             </div>
             <Link 
               href="/" 
-              className="text-sm text-gray-600 hover:text-gray-900"
+              className="text-sm text-slate-300 hover:text-white"
             >
               ← Home
             </Link>
