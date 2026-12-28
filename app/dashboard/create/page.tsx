@@ -48,6 +48,7 @@ interface StoryboardCard {
 }
 
 export default function Dashboard() {
+  const [createMode, setCreateMode] = useState<'choose' | 'create' | 'upload'>('choose')
   const [genre, setGenre] = useState('fantasy')
   const [title, setTitle] = useState('')
   const [storyIdea, setStoryIdea] = useState('')
@@ -272,6 +273,80 @@ export default function Dashboard() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {createMode === 'choose' && (
+          <section className="mx-auto flex min-h-[65vh] max-w-3xl flex-col items-center justify-center text-center">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.35em] text-amber-500">ZSA Studio</p>
+            <h1 className="mb-3 text-3xl font-bold text-white sm:text-4xl">What would you like to do?</h1>
+            <p className="mb-9 max-w-lg text-sm text-slate-400">Choose how you want to add a video. The tools will appear after you select an option.</p>
+            <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
+              <button type="button" onClick={() => setCreateMode('create')} className="group rounded-2xl border border-amber-500/40 bg-[#17130e] p-7 text-left transition hover:border-amber-400 hover:bg-[#211a10]">
+                <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-amber-500/15 text-3xl">✦</span>
+                <span className="block text-xl font-bold text-amber-300">Create your video</span>
+                <span className="mt-2 block text-sm text-slate-400">Open the AI story and video creation tools.</span>
+              </button>
+              <button type="button" onClick={() => setCreateMode('upload')} className="group rounded-2xl border border-amber-500/40 bg-[#17130e] p-7 text-left transition hover:border-amber-400 hover:bg-[#211a10]">
+                <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-amber-500/15 text-3xl">↑</span>
+                <span className="block text-xl font-bold text-amber-300">Upload your video</span>
+                <span className="mt-2 block text-sm text-slate-400">Share your own video with the ZSA community.</span>
+              </button>
+            </div>
+          </section>
+        )}
+        {createMode === 'upload' && (
+          <section className="mx-auto max-w-2xl">
+            <button type="button" onClick={() => setCreateMode('choose')} className="mb-5 text-sm text-amber-300 hover:text-amber-200">← Back to options</button>
+            {/* Public video upload */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold mb-2">Publish Your Own Video</h2>
+              <p className="text-sm text-gray-600 mb-4">Upload a video to the shared ZSA Library. Once published, it can appear in Discover and For You and other users can find it by title.</p>
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Video file</label>
+                  <input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v" onChange={e => setPublicFile(e.target.files?.[0] || null)} className="w-full text-sm" />
+                  <p className="mt-1 text-xs text-gray-500">MP4, WebM, MOV or M4V · maximum 50 MB</p>
+                  {publicFile && <p className="mt-1 text-xs text-gray-700">{publicFile.name}</p>}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Video title</label>
+                  <input value={publicTitle} onChange={e => setPublicTitle(e.target.value)} maxLength={120} placeholder="Enter video title" className="w-full rounded-md border border-gray-300 px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Uploader name</label>
+                  <input value={publicUploader} onChange={e => setPublicUploader(e.target.value)} maxLength={60} placeholder="Your creator name" className="w-full rounded-md border border-gray-300 px-3 py-2" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Genre</label>
+                    <select value={publicGenre} onChange={e => setPublicGenre(e.target.value)} className="w-full rounded-md border border-gray-300 px-3 py-2">
+                      {['Drama','Action','Comedy','Fantasy','Sci-Fi','Romance','Mystery','Horror','Animation','Documentary','Original'].map(g => <option key={g} value={g}>{g}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Video type</label>
+                    <select value={publicKind} onChange={e => setPublicKind(e.target.value as typeof publicKind)} className="w-full rounded-md border border-gray-300 px-3 py-2">
+                      {['Short Drama','Movie','Series','AI Story','Other'].map(g => <option key={g} value={g}>{g}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Description (optional)</label>
+                  <textarea value={publicDescription} onChange={e => setPublicDescription(e.target.value)} maxLength={1000} rows={3} placeholder="Tell viewers about your video..." className="w-full rounded-md border border-gray-300 px-3 py-2" />
+                </div>
+                <label className="flex items-start gap-2 text-xs text-gray-600">
+                  <input type="checkbox" checked={publicAgreed} onChange={e => setPublicAgreed(e.target.checked)} className="mt-0.5" />
+                  <span>I own this video or have permission to share it publicly. I understand that everyone can watch it and that I should not include private personal information or unsafe content.</span>
+                </label>
+                <button type="button" onClick={publishPublicVideo} disabled={publicUploading || !publicFile || !publicTitle.trim() || !publicUploader.trim() || !publicAgreed} className="w-full rounded-md bg-gradient-to-r from-amber-500 to-yellow-600 px-4 py-3 font-semibold text-black disabled:opacity-50">
+                  {publicUploading ? 'Uploading and publishing…' : 'Publish to Public Library'}
+                </button>
+                {publicNotice && <p role="status" className="text-sm text-gray-700">{publicNotice}</p>}
+              </div>
+            </div>
+          </section>
+        )}
+        {createMode === 'create' && (
+          <>
+            <button type="button" onClick={() => setCreateMode('choose')} className="mb-5 text-sm text-amber-300 hover:text-amber-200">← Back to options</button>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
           {/* Left Column - Story Configuration */}
@@ -478,54 +553,6 @@ export default function Dashboard() {
           {/* Right Column - Generation & Preview */}
           <div className="space-y-6">
             
-            {/* Public video upload */}
-            <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-xl font-semibold mb-2">Publish Your Own Video</h2>
-              <p className="text-sm text-gray-600 mb-4">Upload a video to the shared ZSA Library. Once published, it can appear in Discover and For You and other users can find it by title.</p>
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Video file</label>
-                  <input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v" onChange={e => setPublicFile(e.target.files?.[0] || null)} className="w-full text-sm" />
-                  <p className="mt-1 text-xs text-gray-500">MP4, WebM, MOV or M4V · maximum 50 MB</p>
-                  {publicFile && <p className="mt-1 text-xs text-gray-700">{publicFile.name}</p>}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Video title</label>
-                  <input value={publicTitle} onChange={e => setPublicTitle(e.target.value)} maxLength={120} placeholder="Enter video title" className="w-full rounded-md border border-gray-300 px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Uploader name</label>
-                  <input value={publicUploader} onChange={e => setPublicUploader(e.target.value)} maxLength={60} placeholder="Your creator name" className="w-full rounded-md border border-gray-300 px-3 py-2" />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Genre</label>
-                    <select value={publicGenre} onChange={e => setPublicGenre(e.target.value)} className="w-full rounded-md border border-gray-300 px-3 py-2">
-                      {['Drama','Action','Comedy','Fantasy','Sci-Fi','Romance','Mystery','Horror','Animation','Documentary','Original'].map(g => <option key={g} value={g}>{g}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Video type</label>
-                    <select value={publicKind} onChange={e => setPublicKind(e.target.value as typeof publicKind)} className="w-full rounded-md border border-gray-300 px-3 py-2">
-                      {['Short Drama','Movie','Series','AI Story','Other'].map(g => <option key={g} value={g}>{g}</option>)}
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Description (optional)</label>
-                  <textarea value={publicDescription} onChange={e => setPublicDescription(e.target.value)} maxLength={1000} rows={3} placeholder="Tell viewers about your video..." className="w-full rounded-md border border-gray-300 px-3 py-2" />
-                </div>
-                <label className="flex items-start gap-2 text-xs text-gray-600">
-                  <input type="checkbox" checked={publicAgreed} onChange={e => setPublicAgreed(e.target.checked)} className="mt-0.5" />
-                  <span>I own this video or have permission to share it publicly. I understand that everyone can watch it and that I should not include private personal information or unsafe content.</span>
-                </label>
-                <button type="button" onClick={publishPublicVideo} disabled={publicUploading || !publicFile || !publicTitle.trim() || !publicUploader.trim() || !publicAgreed} className="w-full rounded-md bg-gradient-to-r from-amber-500 to-yellow-600 px-4 py-3 font-semibold text-black disabled:opacity-50">
-                  {publicUploading ? 'Uploading and publishing…' : 'Publish to Public Library'}
-                </button>
-                {publicNotice && <p role="status" className="text-sm text-gray-700">{publicNotice}</p>}
-              </div>
-            </div>
-
             {/* Generate Video */}
             <div className="bg-white rounded-lg shadow p-6">
               <h2 className="text-xl font-semibold mb-4">Generate Video</h2>
@@ -593,6 +620,8 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+          </>
+        )}
       </main>
       <BottomNav />
     </div>
