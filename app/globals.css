@@ -667,3 +667,16 @@ body:before{opacity:.055}
 .sf-foryou-ai-label{display:inline-flex;align-items:center;width:max-content;padding:4px 7px;border:1px solid rgba(244,216,162,.28);border-radius:4px;background:rgba(0,0,0,.28);color:rgba(244,216,162,.82);font-size:8px;line-height:1;letter-spacing:.12em;text-transform:uppercase;text-shadow:none}
 .sf-foryou-info .sf-foryou-kind{font-size:9px;letter-spacing:.08em;color:rgba(244,216,162,.9)}
 .sf-foryou-info p{font-size:11px;line-height:1.4;color:rgba(255,255,255,.88)}
+
+/* For You: source profile and complete video metadata at the top of every video. */
+.sf-foryou-info-top{top:calc(env(safe-area-inset-top,0px) + 16px);bottom:auto;left:16px;right:82px;max-width:720px;padding:10px 12px 12px;border:1px solid rgba(244,216,162,.16);border-radius:10px;background:linear-gradient(110deg,rgba(5,6,8,.78),rgba(5,6,8,.28));backdrop-filter:blur(5px);text-shadow:0 2px 10px #000}
+.sf-foryou-source-row{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.sf-foryou-source-avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:1px solid rgba(244,216,162,.6);border-radius:50%;background:#17130d;color:#f4d8a2;font:700 14px Georgia,serif}
+.sf-foryou-source-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
+.sf-foryou-source-copy b{font-size:12px;line-height:1.2;color:#fff}
+.sf-foryou-source-copy small{font-size:9px;line-height:1.25;color:#e2d2b5;letter-spacing:.04em}
+.sf-foryou-info-top .sf-foryou-ai-label{margin-left:auto;flex:0 0 auto}
+.sf-foryou-info-top .sf-foryou-kind{display:block;margin-bottom:5px;font-size:9px;letter-spacing:.13em}
+.sf-foryou-info-top h1{font:clamp(22px,4.5vw,32px)/1.08 Georgia,serif;margin:0 0 6px;color:#fff}
+.sf-foryou-info-top p{margin:0;max-width:570px;font-size:11px;line-height:1.4;color:#f0ece4}
+@media(max-width:700px){.sf-foryou-info-top{top:calc(env(safe-area-inset-top,0px) + 12px);left:10px;right:72px;padding:9px 10px 10px}.sf-foryou-source-avatar{width:30px;height:30px;flex-basis:30px}.sf-foryou-source-copy b{font-size:11px}.sf-foryou-source-copy small{font-size:8px}.sf-foryou-info-top h1{font-size:24px}.sf-foryou-info-top p{font-size:10px}}
