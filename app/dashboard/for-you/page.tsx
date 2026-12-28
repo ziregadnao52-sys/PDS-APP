@@ -13,6 +13,7 @@ const WATCH='storyforge-watch-progress-v1'
 const LIKES='storyforge-likes-v1'
 const DISLIKES='storyforge-dislikes-v1'
 const SAVED='storyforge-saved-videos-v1'
+const WATCHED='storyforge-for-you-watched-v1'
 const DB='storyforge-discover-db'
 
 function readJSON<T>(key:string,fallback:T):T{try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback}catch{return fallback}}
@@ -30,12 +31,28 @@ function shuffleFeed(videos:FeedVideo[]):FeedVideo[]{
  return result
 }
 
+function rankFeed(videos:FeedVideo[],likes:Record<string,boolean>,dislikes:Record<string,boolean>,saved:string[],watched:Record<string,number>):FeedVideo[]{
+ const affinity=new Map<string,number>()
+ const add=(v:FeedVideo,weight:number)=>{for(const tag of [v.genre,v.kind]){const key=String(tag||'').trim().toLowerCase();if(key)affinity.set(key,(affinity.get(key)||0)+weight)}}
+ videos.forEach(v=>{if(likes[v.id])add(v,3);if(saved.includes(v.id))add(v,2);if(dislikes[v.id])add(v,-5)})
+ return [...videos].sort((a,b)=>{
+  const score=(v:FeedVideo)=>{
+   const tags=[v.genre,v.kind].map(x=>String(x||'').trim().toLowerCase())
+   const preference=tags.reduce((sum,tag)=>sum+(affinity.get(tag)||0),0)
+   const seen=watched[v.id]||0
+   return preference-(seen?Math.min(4,1+seen*.5):0)+(likes[v.id]?2:0)+(saved.includes(v.id)?1:0)-(dislikes[v.id]?8:0)
+  }
+  return score(b)-score(a)||a.id.localeCompare(b.id)
+ })
+}
+
 export default function ForYouPage(){
  const [items,setItems]=useState<FeedVideo[]>(()=>shuffleFeed(forYouCatalog.map(toCatalogVideo)))
  const [index,setIndex]=useState(0)
  const [likes,setLikes]=useState<Record<string,boolean>>({})
  const [dislikes,setDislikes]=useState<Record<string,boolean>>({})
  const [saved,setSaved]=useState<string[]>([])
+ const [watched,setWatched]=useState<Record<string,number>>({})
  const [more,setMore]=useState(false)
  const touchY=useRef<number|null>(null)
  const wheelLock=useRef(false)
@@ -71,17 +88,29 @@ export default function ForYouPage(){
  },[])
 
  useEffect(()=>{
-  setLikes(readJSON(LIKES,{}));setDislikes(readJSON(DISLIKES,{}));setSaved(readJSON(SAVED,[]))
+  setLikes(readJSON(LIKES,{}));setDislikes(readJSON(DISLIKES,{}));setSaved(readJSON(SAVED,[]));setWatched(readJSON(WATCHED,{}))
   void refreshFeed()
-  const onStorage=(e:StorageEvent)=>{if(!e.key||[KEY].includes(e.key))void refreshFeed();if(e.key===LIKES)setLikes(readJSON(LIKES,{}));if(e.key===DISLIKES)setDislikes(readJSON(DISLIKES,{}));if(e.key===SAVED)setSaved(readJSON(SAVED,[]))}
+  const onStorage=(e:StorageEvent)=>{if(!e.key||[KEY].includes(e.key))void refreshFeed();if(e.key===LIKES)setLikes(readJSON(LIKES,{}));if(e.key===DISLIKES)setDislikes(readJSON(DISLIKES,{}));if(e.key===SAVED)setSaved(readJSON(SAVED,[]));if(e.key===WATCHED)setWatched(readJSON(WATCHED,{}))}
   window.addEventListener('storage',onStorage)
   const poll=window.setInterval(()=>void refreshFeed(),5000)
   return()=>{window.removeEventListener('storage',onStorage);window.clearInterval(poll);Object.values(uploadUrls.current).forEach(URL.revokeObjectURL);uploadUrls.current={}}
  },[refreshFeed])
 
- const go=useCallback((delta:number)=>{setMore(false);setIndex(i=>Math.max(0,Math.min(items.length-1,i+delta)))},[items.length])
+ const go=useCallback((delta:number)=>{setMore(false);if(current){const next={...watched,[current.id]:(watched[current.id]||0)+1};setWatched(next);try{localStorage.setItem(WATCHED,JSON.stringify(next))}catch{}}setIndex(i=>Math.max(0,Math.min(items.length-1,i+delta)))},[items.length,current,watched])
  useEffect(()=>{const onKey=(e:KeyboardEvent)=>{if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();go(1)}if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();go(-1)}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[go])
  useEffect(()=>{if(index>=items.length)setIndex(Math.max(0,items.length-1))},[index,items.length])
+
+ // Re-rank recommendations from local feedback while keeping the currently playing item in place.
+ useEffect(()=>{
+  setItems(previous=>{
+   if(previous.length<2)return previous
+   const currentId=previous[index]?.id
+   const ranked=rankFeed(previous,likes,dislikes,saved,watched)
+   const nextIndex=currentId?ranked.findIndex(v=>v.id===currentId):0
+   setIndex(Math.max(0,nextIndex))
+   return ranked
+  })
+ },[likes,dislikes,saved,watched])
 
  const toggleLike=()=>{if(!current)return;const next={...likes,[current.id]:!likes[current.id]};if(next[current.id]&&dislikes[current.id]){const d={...dislikes,[current.id]:false};setDislikes(d);localStorage.setItem(DISLIKES,JSON.stringify(d))}setLikes(next);localStorage.setItem(LIKES,JSON.stringify(next))}
  const toggleDislike=()=>{if(!current)return;const next={...dislikes,[current.id]:!dislikes[current.id]};if(next[current.id]&&likes[current.id]){const l={...likes,[current.id]:false};setLikes(l);localStorage.setItem(LIKES,JSON.stringify(l))}setDislikes(next);localStorage.setItem(DISLIKES,JSON.stringify(next))}
