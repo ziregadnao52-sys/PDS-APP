@@ -14,6 +14,9 @@ const PROVIDERS: CatalogProvider[] = [
 const STORAGE = 'zsa-catalog-provider-settings-v1'
 const KEY_STORAGE = 'zsa-catalog-provider-session-key-v1'
 
+type HealthItem = { id: 'archive' | 'peertube'; name: string; status: 'connected' | 'unavailable'; latencyMs: number | null; message: string }
+type HealthReport = { checkedAt: string; providers: HealthItem[] }
+
 async function vaultKey() {
   let raw = sessionStorage.getItem(KEY_STORAGE)
   if (!raw) {
@@ -51,8 +54,27 @@ export default function CatalogProvidersPage() {
   const [status, setStatus] = useState('')
   const [loaded, setLoaded] = useState(false)
   const provider = PROVIDERS.find(p => p.id === selected) || PROVIDERS[0]
+  const [health, setHealth] = useState<HealthReport | null>(null)
+  const [checking, setChecking] = useState(false)
+  const [healthError, setHealthError] = useState('')
+
+  const checkHealth = async (instance = values.peertube || 'https://peertube.tv') => {
+    setChecking(true)
+    setHealthError('')
+    try {
+      const response = await fetch(`/api/catalog/providers/health?instance=${encodeURIComponent(instance)}`, { cache: 'no-store' })
+      const payload = await response.json()
+      if (!response.ok) throw new Error(payload?.error || 'Health check failed.')
+      setHealth(payload)
+    } catch (error) {
+      setHealthError(error instanceof Error ? error.message : 'Could not check providers.')
+    } finally {
+      setChecking(false)
+    }
+  }
 
   useEffect(() => { readSettings().then(v => { setValues(v); setLoaded(true) }) }, [])
+  useEffect(() => { if (loaded) void checkHealth(values.peertube || 'https://peertube.tv') }, [loaded])
   useEffect(() => { setDraft(values[selected] || '') }, [selected, values])
 
   const save = async () => {
@@ -87,7 +109,24 @@ export default function CatalogProvidersPage() {
         <div className="flex flex-wrap gap-2"><button type="button" onClick={save} disabled={!loaded} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 disabled:opacity-50">Save Provider</button><button type="button" onClick={remove} disabled={!loaded} className="rounded-lg border border-slate-600 px-4 py-2 text-slate-200 disabled:opacity-50">Clear</button></div>
         {status&&<p role="status" className="text-sm text-amber-200">{status}</p>}
       </section>
-      <section className="rounded-xl border border-slate-800 bg-slate-900 p-5"><h2 className="font-semibold">Saved provider status</h2><ul className="mt-3 space-y-2 text-sm">{PROVIDERS.map(p=><li key={p.id} className="flex justify-between gap-3 border-b border-slate-800 pb-2"><span>{p.name}</span><span className={values[p.id]?'text-emerald-300':'text-slate-500'}>{values[p.id]?'Configured':p.id==='archive'?'Default · Live search enabled (no API key)':p.id==='peertube'?'Default · Live search enabled (public instance)':'Not configured'}</span></li>)}</ul></section>
+      <section className="rounded-xl border border-slate-800 bg-slate-900 p-5" aria-live="polite">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><p className="text-xs tracking-[.2em] text-amber-400">LIVE CONNECTION TEST</p><h2 className="mt-1 font-semibold">Provider Reliability Dashboard</h2><p className="mt-1 text-xs text-slate-400">Checks each provider API directly. A successful check confirms API reachability, not that every video can play.</p></div>
+          <button type="button" onClick={()=>void checkHealth()} disabled={checking||!loaded} className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-50">{checking?'Checking…':'Check again ↻'}</button>
+        </div>
+        {healthError&&<p role="alert" className="mt-3 rounded-lg border border-rose-500/30 bg-rose-950/30 p-3 text-sm text-rose-200">{healthError}</p>}
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {(['archive','peertube'] as const).map(id=>{
+            const item=health?.providers.find(p=>p.id===id)
+            return <div key={id} className="rounded-lg border border-slate-700 bg-slate-950/70 p-4">
+              <div className="flex items-center justify-between gap-2"><h3 className="font-medium">{id==='archive'?'Internet Archive':'PeerTube'}</h3><span className={item?.status==='connected'?'text-emerald-300':item?.status==='unavailable'?'text-rose-300':'text-slate-400'}>{checking&&!item?'Checking…':item?.status==='connected'?'● Connected':item?.status==='unavailable'?'● Unavailable':'Not checked'}</span></div>
+              <p className="mt-2 text-xs text-slate-400">{item?.message || 'Waiting for live API check.'}</p>
+              {item?.latencyMs!==null&&item?.latencyMs!==undefined&&<p className="mt-2 text-xs text-slate-300">Response time: {item.latencyMs} ms</p>}
+            </div>
+          })}
+        </div>
+        <p className="mt-3 text-xs text-slate-500">Last checked: {health?.checkedAt?new Date(health.checkedAt).toLocaleString():'Not yet checked'}</p>
+      </section>
       <p className="rounded-lg border border-amber-500/20 bg-amber-950/30 p-3 text-xs leading-5 text-amber-100">Internet Archive and PeerTube are enabled by default for title searches in Discover. Internet Archive results are included only when a playable video file is found; PeerTube results use the public instance unless an instance URL is configured. Public video availability, embedding, and rights depend on each source. Keep optional provider credentials private.</p>
     </div>
     <BottomNav />
