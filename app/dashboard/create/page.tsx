@@ -230,7 +230,7 @@ export default function Dashboard() {
             <Link href="/dashboard/providers" className="text-sm text-indigo-600 underline">Video Providers / BYOK</Link>
             <Link href="/dashboard/movie" className="text-sm text-indigo-600 underline">Movie Studio</Link>
             <Link href="/dashboard" className="text-xl font-bold text-indigo-600 sm:text-2xl">
-              🎬 StoryForge Creator
+              🎬 ZSA Creator
             </Link>
             </div>
             <Link 
