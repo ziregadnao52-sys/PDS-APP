@@ -8,6 +8,21 @@ import { fetchPublicVideos } from '../../../lib/public-video-library'
 type VideoItem={id:string;title:string;videoUrl:string;embedUrl?:string;sourceUrl?:string;genre:string;kind:'Short Drama'|'Movie'|'Series'|'AI Story'|'Other';duration:string;views:string;createdAt?:string;description:string;poster:string;source:'sample'|'generated'|'upload';mood?:string;episode?:string}
 type UploadRecord={id:string;title:string;genre:string;kind:VideoItem['kind'];duration:string;description:string;createdAt:string;blob:Blob;aiConfirmed?:boolean}
 const KEY='storyforge-generated-videos-v1', WATCH='storyforge-watch-progress-v1', DB='storyforge-discover-db'
+
+async function getPeerTubeInstance(): Promise<string> {
+ try {
+  const packedText=localStorage.getItem('zsa-catalog-provider-settings-v1')
+  const raw=sessionStorage.getItem('zsa-catalog-provider-session-key-v1')
+  if(!packedText||!raw)return ''
+  const packed=Uint8Array.from(atob(packedText),c=>c.charCodeAt(0))
+  const keyBytes=new Uint8Array(raw.match(/.{2}/g)!.map(x=>parseInt(x,16)))
+  const key=await crypto.subtle.importKey('raw',keyBytes,'AES-GCM',false,['decrypt'])
+  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:packed.slice(0,12)},key,packed.slice(12))
+  const values=JSON.parse(new TextDecoder().decode(clear)) as Record<string,string>
+  const instance=(values.peertube||'').trim()
+  return /^https:\/\//i.test(instance)?instance:''
+ } catch { return '' }
+}
 const samples=([
 {id:'ai-the-prompter',title:'The Prompter',videoUrl:'',embedUrl:'https://www.youtube-nocookie.com/embed/_MhKwYjkWFc?rel=0',sourceUrl:'https://www.youtube.com/watch?v=_MhKwYjkWFc',genre:'Sci-Fi',kind:'Short Drama',duration:'11:00',views:'Featured',description:'A psychological sci-fi short film made entirely with AI: every image, voice and sound, according to its creator.',poster:'https://i.ytimg.com/vi/_MhKwYjkWFc/hqdefault.jpg',source:'sample',mood:'Mystery',episode:'MIDNIGHT MONKEYS · HIGGSFIELD AI FILM FESTIVAL'},
 {id:'ai-the-last-light',title:'The Last Light',videoUrl:'',embedUrl:'https://www.youtube-nocookie.com/embed/Xo_44VjyyZk?rel=0',sourceUrl:'https://www.youtube.com/watch?v=Xo_44VjyyZk',genre:'Adventure',kind:'Short Drama',duration:'5:52',views:'Featured',description:'A cinematic short film whose creator says every frame was generated with AI and no camera, crew or location was used.',poster:'https://i.ytimg.com/vi/Xo_44VjyyZk/hqdefault.jpg',source:'sample',mood:'Suspenseful',episode:'MARCUS SAMORA · HIGGSFIELD AI FILM FESTIVAL'},
@@ -229,7 +244,10 @@ export default function DiscoverPage(){
   const controller=new AbortController()
   const timer=window.setTimeout(async()=>{
    try{
-    const response=await fetch('/api/catalog/search?q='+encodeURIComponent(term),{signal:controller.signal,cache:'no-store'})
+    const instance=await getPeerTubeInstance()
+    const params=new URLSearchParams({q:term})
+    if(instance)params.set('instance',instance)
+    const response=await fetch('/api/catalog/search?'+params.toString(),{signal:controller.signal,cache:'no-store'})
     if(!response.ok)throw new Error('Provider search unavailable')
     const payload=await response.json()
     if(active&&Array.isArray(payload.results)){
