@@ -20,7 +20,7 @@ const samples:FeedVideo[]=[
 {id:'collection-planet-9-chapter-2',title:'Planet 9 · Chapter 2',videoUrl:'',embedUrl:'https://www.youtube-nocookie.com/embed/PxhV-C1C3AI',sourceUrl:'https://www.youtube.com/watch?v=PxhV-C1C3AI',genre:'Sci-Fi',kind:'Series',duration:'3:00',description:'An original science-fiction series episode.',poster:'https://i.ytimg.com/vi/PxhV-C1C3AI/hqdefault.jpg',sourceName:'Last Sumerian · Planet 9'}
 ]
 function readJSON<T>(key:string,fallback:T):T{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
-function playerUrl(v:FeedVideo){if(v.embedUrl){const u=new URL(v.embedUrl);u.searchParams.set('autoplay','1');u.searchParams.set('mute','1');u.searchParams.set('playsinline','1');u.searchParams.set('rel','0');return u.toString()}return ''}
+function playerUrl(v:FeedVideo){if(v.embedUrl){const u=new URL(v.embedUrl);u.searchParams.set('autoplay','1');u.searchParams.set('mute','0');u.searchParams.set('controls','1');u.searchParams.set('playsinline','1');u.searchParams.set('rel','0');return u.toString()}return ''}
 export default function ForYouPage(){
  const [items,setItems]=useState<FeedVideo[]>(samples),[index,setIndex]=useState(0),[likes,setLikes]=useState<Record<string,boolean>>({}),[dislikes,setDislikes]=useState<Record<string,boolean>>({}),[saved,setSaved]=useState<string[]>([]),[more,setMore]=useState(false)
  const touchY=useRef<number|null>(null),wheelLock=useRef(false),current=items[index]
@@ -46,7 +46,7 @@ export default function ForYouPage(){
   <header className="sf-foryou-top"><Link href="/dashboard" aria-label="ZSA Home">ZSA</Link><span>FOR YOU</span><Link href="/dashboard/discover" aria-label="Discover">⌕</Link></header>
   {current?<section className="sf-foryou-slide" key={current.id}>
    <div className="sf-foryou-media">
-    {current.embedUrl?<iframe key={current.id} src={playerUrl(current)} title={current.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<video key={current.id} src={current.videoUrl} autoPlay muted loop playsInline controls={false} poster={current.poster||undefined}/>}
+    {current.embedUrl?<iframe key={current.id} src={playerUrl(current)} title={current.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<video key={current.id} src={current.videoUrl} autoPlay loop playsInline controls poster={current.poster||undefined}/>}
    </div>
    <div className="sf-foryou-shade"/>
    <div className="sf-foryou-info"><span className="sf-foryou-kind">{current.kind} · {current.genre}</span><h1>{title}</h1><b>{current.sourceName}</b><p>{current.description}</p><small>{index+1} / {items.length}</small></div>
