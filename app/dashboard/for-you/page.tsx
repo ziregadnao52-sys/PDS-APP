@@ -1,6 +1,7 @@
 'use client'
 
-import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
+import {useCallback,useEffect,useRef,useState} from 'react'
+import type {TouchEvent,WheelEvent} from 'react'
 import Link from 'next/link'
 import BottomNav from '../bottom-nav'
 
@@ -37,9 +38,9 @@ export default function ForYouPage(){
  const toggleDislike=()=>{if(!current)return;const next={...dislikes,[current.id]:!dislikes[current.id]};if(next[current.id]&&likes[current.id]){const l={...likes,[current.id]:false};setLikes(l);localStorage.setItem(LIKES,JSON.stringify(l))}setDislikes(next);localStorage.setItem(DISLIKES,JSON.stringify(next))}
  const toggleSave=()=>{if(!current)return;const next=saved.includes(current.id)?saved.filter(x=>x!==current.id):[...saved,current.id];setSaved(next);localStorage.setItem(SAVED,JSON.stringify(next))}
  const share=async()=>{if(!current)return;const url=current.sourceUrl||window.location.href;try{if(navigator.share)await navigator.share({title:current.title,text:current.description,url});else await navigator.clipboard.writeText(url)}catch{}}
- const onTouchStart=(e:React.TouchEvent)=>{touchY.current=e.touches[0].clientY}
+ const onTouchStart=(e:TouchEvent)=>{touchY.current=e.touches[0].clientY}
  const onTouchEnd=(e:React.TouchEvent)=>{if(touchY.current===null)return;const diff=touchY.current-e.changedTouches[0].clientY;if(Math.abs(diff)>45)go(diff>0?1:-1);touchY.current=null}
- const onWheel=(e:React.WheelEvent)=>{if(wheelLock.current||Math.abs(e.deltaY)<25)return;wheelLock.current=true;go(e.deltaY>0?1:-1);window.setTimeout(()=>{wheelLock.current=false},450)}
+ const onWheel=(e:WheelEvent)=>{if(wheelLock.current||Math.abs(e.deltaY)<25)return;wheelLock.current=true;go(e.deltaY>0?1:-1);window.setTimeout(()=>{wheelLock.current=false},450)}
  const title=current?.title||'You’re all caught up'
  return <main className="sf-foryou-page" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onWheel={onWheel}>
   <header className="sf-foryou-top"><Link href="/dashboard" aria-label="ZSA Home">ZSA</Link><span>FOR YOU</span><Link href="/dashboard/discover" aria-label="Discover">⌕</Link></header>
