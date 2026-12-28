@@ -510,3 +510,30 @@ body:before{opacity:.055}
  .sf-watch-content{padding:14px 0 30px}
 }
 @media(max-width:380px){.sf-bottom-nav{gap:8px}.sf-nav-item{min-width:48px}.sf-brand{font-size:11px}.sf-brand-mark{width:36px;height:36px;min-width:36px}}
+
+
+/* Larger, easier-to-tap ZSA bottom navigation controls. */
+.sf-shell{padding-bottom:116px}
+.sf-bottom-nav{
+  min-height:92px;height:92px;
+  padding:10px 12px max(10px,env(safe-area-inset-bottom));
+  gap:clamp(16px,8vw,88px);
+}
+.sf-nav-item{
+  min-width:72px;min-height:68px;
+  gap:7px;padding:5px 8px;
+  font-size:11px;letter-spacing:.06em;
+}
+.sf-nav-icon{font-size:27px;line-height:1.1}
+.sf-nav-item.active .sf-nav-icon{filter:drop-shadow(0 0 5px #d7b47766)}
+@media(max-width:700px){
+  .sf-shell{padding-bottom:116px}
+  .sf-bottom-nav{height:92px;gap:clamp(12px,5vw,28px);padding:9px 8px max(10px,env(safe-area-inset-bottom))}
+  .sf-nav-item{min-width:64px;min-height:68px;font-size:10px;gap:7px}
+  .sf-nav-icon{font-size:27px}
+}
+@media(max-width:380px){
+  .sf-bottom-nav{gap:4px}
+  .sf-nav-item{min-width:62px;padding-inline:5px;font-size:9px}
+  .sf-nav-icon{font-size:26px}
+}
