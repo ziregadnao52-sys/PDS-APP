@@ -21,7 +21,15 @@ type Result = {
 }
 
 const DEFAULT_PEERTUBE_INSTANCE = 'https://peertube.tv'
-const VIDEO_EXT = /\.(mp4|webm|ogv|ogg|mov|m4v|m4v|mkv)$/i
+const VIDEO_EXT = /\.(mp4|webm|ogv|ogg)$/i
+const VIDEO_PRIORITY = ['.mp4', '.webm', '.ogv', '.ogg']
+
+function formatDuration(value: unknown): string {
+  const seconds = Number(value)
+  if (!Number.isFinite(seconds) || seconds <= 0) return 'Archive video'
+  const total = Math.floor(seconds)
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+}
 
 function cleanText(value: unknown, fallback = ''): string {
   if (typeof value === 'string') return value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() || fallback
@@ -59,7 +67,15 @@ async function searchArchive(query: string): Promise<Result[]> {
       if (!metaResponse.ok) return null
       const metadata = await metaResponse.json()
       const files = Array.isArray(metadata?.files) ? metadata.files : []
-      const file = files.find((item: any) => VIDEO_EXT.test(cleanText(item?.name)) && !item?.private && Number(item?.size || 1) > 0)
+      const playableFiles = files.filter((item: any) => {
+        const name = cleanText(item?.name)
+        return VIDEO_EXT.test(name) && item?.private !== true && Number(item?.size || 0) > 0
+      })
+      const file = playableFiles.sort((a: any, b: any) => {
+        const aExt = VIDEO_PRIORITY.findIndex(ext => cleanText(a?.name).toLowerCase().endsWith(ext))
+        const bExt = VIDEO_PRIORITY.findIndex(ext => cleanText(b?.name).toLowerCase().endsWith(ext))
+        return aExt - bExt
+      })[0]
       if (!file?.name) return null
       const videoUrl = `https://archive.org/download/${encodeURIComponent(identifier)}/${cleanText(file.name).split('/').map(encodeURIComponent).join('/')}`
       return {
@@ -69,7 +85,7 @@ async function searchArchive(query: string): Promise<Result[]> {
         sourceUrl: `https://archive.org/details/${encodeURIComponent(identifier)}`,
         genre: 'Archive',
         kind: 'Movie',
-        duration: file.length ? cleanText(file.length) : 'Archive video',
+        duration: formatDuration(file.length),
         views: 'Internet Archive',
         createdAt: doc.year ? `${doc.year}-01-01T00:00:00.000Z` : undefined,
         description: cleanText(doc.description, 'Publicly listed Internet Archive video. Check the item page for rights and reuse terms.'),
