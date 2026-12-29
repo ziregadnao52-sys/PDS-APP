@@ -48,7 +48,7 @@ function safeHttpUrl(value: unknown): string {
 async function searchArchive(query: string): Promise<Result[]> {
   const archiveTerm = query.replace(/["\\\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)
   const params = new URLSearchParams({
-    q: `mediatype:movies AND title:"${archiveTerm}"`,
+    q: `mediatype:movies AND (title:"${archiveTerm}" OR description:"${archiveTerm}")`,
     'fl[]': 'identifier,title,description,creator,year',
     rows: '10',
     page: '1',
@@ -137,7 +137,7 @@ async function searchPeerTube(query: string, instanceInput: string): Promise<Res
 }
 
 export async function GET(request: NextRequest) {
-  const query = (request.nextUrl.searchParams.get('q') || '').trim().slice(0, 120)
+  const query = (request.nextUrl.searchParams.get('q') || 'animation').trim().slice(0, 120)
   const instance = request.nextUrl.searchParams.get('instance') || ''
   if (query.length < 2) return NextResponse.json({ results: [], providers: { archive: 'idle', peertube: 'idle' } })
   const [archive, peertube] = await Promise.allSettled([
