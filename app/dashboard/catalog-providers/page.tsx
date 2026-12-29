@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import BottomNav from '../bottom-nav'
 
@@ -58,7 +58,7 @@ export default function CatalogProvidersPage() {
   const [checking, setChecking] = useState(false)
   const [healthError, setHealthError] = useState('')
 
-  const checkHealth = async (instance = values.peertube || 'https://peertube.tv') => {
+  const checkHealth = useCallback(async (instance = values.peertube || 'https://peertube.tv') => {
     setChecking(true)
     setHealthError('')
     try {
@@ -71,10 +71,10 @@ export default function CatalogProvidersPage() {
     } finally {
       setChecking(false)
     }
-  }
+  }, [values.peertube])
 
   useEffect(() => { readSettings().then(v => { setValues(v); setLoaded(true) }) }, [])
-  useEffect(() => { if (loaded) void checkHealth(values.peertube || 'https://peertube.tv') }, [loaded])
+  useEffect(() => { if (loaded) void checkHealth() }, [loaded, checkHealth])
   useEffect(() => { setDraft(values[selected] || '') }, [selected, values])
 
   const save = async () => {
