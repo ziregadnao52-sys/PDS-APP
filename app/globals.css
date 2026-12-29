@@ -868,3 +868,26 @@ body:before{opacity:.055}
 .sf-foryou-page .sf-foryou-actions button:last-child{width:42px;min-width:42px;height:42px;display:grid;place-items:center;gap:0;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(0,0,0,.28);backdrop-filter:blur(8px);color:#fff}
 .sf-foryou-page .sf-foryou-actions button:last-child span{display:none}
 .sf-foryou-page .sf-foryou-actions button:last-child svg{width:24px;height:24px;fill:currentColor;stroke:none;filter:drop-shadow(0 2px 4px #000)}
+
+/* For You action rail: five actions and a plain three-dot More control. */
+.sf-foryou-page .sf-foryou-actions button:nth-child(1),
+.sf-foryou-page .sf-foryou-actions button:nth-child(2),
+.sf-foryou-page .sf-foryou-actions button:nth-child(3),
+.sf-foryou-page .sf-foryou-actions button:nth-child(4),
+.sf-foryou-page .sf-foryou-actions button:nth-child(5){display:flex!important}
+.sf-foryou-page .sf-foryou-actions button:last-child{width:42px;min-width:42px;height:36px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important}
+.sf-foryou-page .sf-foryou-actions button:last-child svg{fill:currentColor;stroke:none;filter:drop-shadow(0 1px 3px #000)}
+.sf-foryou-page .sf-foryou-actions button:last-child span{display:none!important}
+.sf-foryou-comments-panel{position:absolute;z-index:20;right:70px;bottom:100px;width:min(340px,calc(100% - 90px));max-height:55dvh;display:flex;flex-direction:column;gap:10px;padding:13px;border:1px solid rgba(215,180,119,.35);border-radius:12px;background:rgba(12,13,16,.97);box-shadow:0 12px 36px #0009;backdrop-filter:blur(14px)}
+.sf-foryou-comments-panel header{display:flex;align-items:center;justify-content:space-between;color:#f4d8a2;font-size:13px}
+.sf-foryou-comments-panel header button{border:0;background:transparent;color:#fff;font-size:22px}
+.sf-foryou-comments-panel form{display:flex;align-items:flex-end;gap:7px}
+.sf-foryou-comments-panel textarea{flex:1;min-width:0;resize:vertical;border:1px solid #ffffff24;border-radius:8px;background:#090a0c;color:#fff;padding:9px;font:12px/1.4 sans-serif}
+.sf-foryou-comments-panel form button{border:1px solid #d7b47766;border-radius:7px;background:#352719;color:#f4d8a2;padding:9px 11px;font-size:11px}
+.sf-foryou-comments-panel form button:disabled{opacity:.45}
+.sf-foryou-comments-list{overflow-y:auto;display:grid;gap:10px;min-height:0}
+.sf-foryou-comments-list article{padding:8px 0;border-bottom:1px solid #ffffff12}
+.sf-foryou-comments-list article strong{font-size:10px;color:#e8c98e}
+.sf-foryou-comments-list article p,.sf-foryou-no-comments{margin:4px 0 0;color:#eee8dd;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.sf-foryou-comments-panel>small{font-size:9px;color:#a99f90}
+@media(max-width:700px){.sf-foryou-comments-panel{right:62px;bottom:94px;width:min(320px,calc(100% - 76px));max-height:52dvh}}
