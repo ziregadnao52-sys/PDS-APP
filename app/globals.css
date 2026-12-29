@@ -923,3 +923,6 @@ body:before{opacity:.055}
 
 /* For You: capture vertical swipe and wheel gestures over embedded players. */
 .sf-foryou-gesture-layer{position:absolute;z-index:2;inset:0;background:transparent;touch-action:pan-y;overscroll-behavior:contain}
+
+/* For You: hide the caption/description text beneath each video. */
+.sf-foryou-page .sf-foryou-info p{display:none!important}
