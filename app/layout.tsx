@@ -5,8 +5,8 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'AI Story & Cinematic Video Generator',
-  description: 'Create engaging stories, screenplays, storyboards, and cinematic videos with AI-powered tools',
+  title: 'ZSA — Cinematic Story & Movie Creator',
+  description: 'ZSA is a cinematic AI studio for stories, screenplays, storyboards, and AI-generated movie scenes',
 }
 
 export default function RootLayout({
@@ -15,8 +15,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    html lang="en" className={inter.className}>
-      {children}
-    )
-  }
+    <html lang="en" className={inter.className}>
+      <body>{children}</body>
+    </html>
+  )
 }

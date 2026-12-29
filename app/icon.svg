@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">ZSA logo</title><desc id="desc">Gold ZSA monogram with a cinematic film strip and play symbol on a black rounded square.</desc>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b9"/><stop offset=".28" stop-color="#f5cf7f"/><stop offset=".62" stop-color="#b77b2e"/><stop offset="1" stop-color="#ffe5a0"/></linearGradient>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#242019"/><stop offset=".55" stop-color="#0b0b0b"/><stop offset="1" stop-color="#17120b"/></linearGradient>
+ <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="12" y="12" width="488" height="488" rx="104" fill="url(#bg)" stroke="url(#gold)" stroke-width="8"/>
+<path d="M70 174 C118 65 394 54 448 173 C476 235 442 327 380 376 C295 444 143 438 74 344" fill="none" stroke="url(#gold)" stroke-width="18" stroke-linecap="round" opacity=".95"/>
+<path d="M81 173 C127 91 376 79 426 176" fill="none" stroke="#080807" stroke-width="8" stroke-dasharray="17 18" opacity=".9"/>
+<path d="M84 343 C142 414 316 417 386 363" fill="none" stroke="#080807" stroke-width="8" stroke-dasharray="17 18" opacity=".9"/>
+<text x="256" y="294" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="156" font-weight="700" letter-spacing="-15" fill="url(#gold)" stroke="#6e481b" stroke-width="2" paint-order="stroke">ZSA</text>
+<path d="M224 326 L224 382 L278 354 Z" fill="url(#gold)" stroke="#fff0b9" stroke-width="3" filter="url(#glow)"/>
+<path d="M80 456 H432" stroke="url(#gold)" stroke-width="3" opacity=".55"/>
+</svg>
