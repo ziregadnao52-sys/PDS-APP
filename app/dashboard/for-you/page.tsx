@@ -151,11 +151,12 @@ export default function ForYouPage(){
  const share=async()=>{if(!current)return;const url=current.sourceUrl||window.location.href;try{if(navigator.share)await navigator.share({title:current.title,text:current.description,url});else await navigator.clipboard.writeText(url)}catch{}}
  const onTouchStart=(e:TouchEvent)=>{touchY.current=e.touches[0].clientY}
  const onTouchEnd=(e:TouchEvent)=>{if(touchY.current===null)return;const diff=touchY.current-e.changedTouches[0].clientY;if(Math.abs(diff)>45)go(diff>0?1:-1);touchY.current=null}
- const onWheel=(e:WheelEvent)=>{if(wheelLock.current||Math.abs(e.deltaY)<25)return;wheelLock.current=true;go(e.deltaY>0?1:-1);window.setTimeout(()=>{wheelLock.current=false},450)}
- return <main className="sf-foryou-page" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onWheel={onWheel}>
+ const onWheel=(e:WheelEvent)=>{e.preventDefault();if(wheelLock.current||Math.abs(e.deltaY)<25)return;wheelLock.current=true;go(e.deltaY>0?1:-1);window.setTimeout(()=>{wheelLock.current=false},450)}
+ return <main className="sf-foryou-page">
   {current?<section className="sf-foryou-slide" key={current.id}>
    <div className="sf-foryou-media">
     {current.embedUrl?<iframe key={current.id} src={playerUrl(current)} title={current.title} onError={()=>markUnplayable(current.id)} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<video key={current.id} src={current.videoUrl} autoPlay playsInline controls={false} poster={current.poster||undefined} onLoadedMetadata={e=>{for(const track of Array.from(e.currentTarget.textTracks))track.mode="disabled"}} onError={()=>markUnplayable(current.id)}/>}
+    <div className="sf-foryou-gesture-layer" aria-label="Swipe or scroll to change videos" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onWheel={onWheel}/>
    </div>
    <div className="sf-foryou-info">
     <span className="sf-foryou-kind">{current.kind} · {current.genre}</span>
