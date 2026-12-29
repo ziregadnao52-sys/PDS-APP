@@ -28,7 +28,7 @@ function fallbackPoster(title:string,genre:string){
  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg)
 }
 
-function playerUrl(v:FeedVideo){if(!v.embedUrl)return '';try{const u=new URL(v.embedUrl);u.searchParams.set('autoplay','1');u.searchParams.set('mute','0');u.searchParams.set('controls','0');u.searchParams.set('playsinline','1');u.searchParams.set('rel','0');u.searchParams.set('modestbranding','1');u.searchParams.set('iv_load_policy','3');u.searchParams.set('cc_load_policy','0');u.searchParams.set('cc','0');u.searchParams.set('texttrack','off');u.searchParams.set('subtitles','off');return u.toString()}catch{return v.embedUrl}}
+function playerUrl(v:FeedVideo){if(!v.embedUrl)return '';try{const u=new URL(v.embedUrl);u.searchParams.set('autoplay','1');u.searchParams.set('mute','0');u.searchParams.set('controls','0');u.searchParams.set('playsinline','1');u.searchParams.set('rel','0');u.searchParams.set('modestbranding','1');u.searchParams.set('iv_load_policy','3');u.searchParams.set('cc_load_policy','0');u.searchParams.set('cc','0');u.searchParams.set('texttrack','off');u.searchParams.set('subtitles','0');u.searchParams.set('captions','0');u.searchParams.set('showinfo','0');if(/(^|\\.)youtube(-nocookie)?\\.com$/i.test(u.hostname)){u.searchParams.set('cc_load_policy','0');u.searchParams.set('cc_lang_pref','');u.searchParams.set('hl','en')}if(/(^|\\.)vimeo\\.com$/i.test(u.hostname)){u.searchParams.set('texttrack','off');u.searchParams.set('dnt','1')}return u.toString()}catch{return v.embedUrl}}
 
 // Randomize the feed once per session, without repeating a video until the shuffled list is exhausted.
 function shuffleFeed(videos:FeedVideo[]):FeedVideo[]{
@@ -155,7 +155,7 @@ export default function ForYouPage(){
  return <main className="sf-foryou-page">
   {current?<section className="sf-foryou-slide" key={current.id}>
    <div className="sf-foryou-media">
-    {current.embedUrl?<iframe key={current.id} src={playerUrl(current)} title={current.title} onError={()=>markUnplayable(current.id)} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<video key={current.id} src={current.videoUrl} autoPlay playsInline controls={false} poster={current.poster||undefined} onLoadedMetadata={e=>{for(const track of Array.from(e.currentTarget.textTracks))track.mode="disabled"}} onError={()=>markUnplayable(current.id)}/>}
+    {current.embedUrl?<iframe key={current.id} src={playerUrl(current)} title={current.title} onError={()=>markUnplayable(current.id)} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<video key={current.id} src={current.videoUrl} autoPlay playsInline controls={false} poster={current.poster||undefined} onLoadedMetadata={e=>{const video=e.currentTarget;for(const track of Array.from(video.textTracks))track.mode="disabled";video.textTracks.addEventListener("addtrack",event=>{event.track.mode="disabled"})}} onLoadedData={e=>{for(const track of Array.from(e.currentTarget.textTracks))track.mode="disabled"}} onCanPlay={e=>{for(const track of Array.from(e.currentTarget.textTracks))track.mode="disabled"}} onError={()=>markUnplayable(current.id)}/>}
     <div className="sf-foryou-gesture-layer" aria-label="Swipe or scroll to change videos" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onWheel={onWheel}/>
    </div>
    <aside className="sf-foryou-actions" aria-label="Video actions">
