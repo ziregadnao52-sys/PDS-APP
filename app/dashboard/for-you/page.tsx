@@ -14,6 +14,7 @@ const LIKES='storyforge-likes-v1'
 const DISLIKES='storyforge-dislikes-v1'
 const SAVED='storyforge-saved-videos-v1'
 const WATCHED='storyforge-for-you-watched-v1'
+const COMMENTS='storyforge-for-you-comments-v1'
 const DB='storyforge-discover-db'
 
 function readJSON<T>(key:string,fallback:T):T{try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback}catch{return fallback}}
@@ -55,6 +56,9 @@ export default function ForYouPage(){
  const [saved,setSaved]=useState<string[]>([])
  const [watched,setWatched]=useState<Record<string,number>>({})
  const [more,setMore]=useState(false)
+ const [commentsOpen,setCommentsOpen]=useState(false)
+ const [commentDraft,setCommentDraft]=useState('')
+ const [comments,setComments]=useState<Record<string,{id:string;text:string}[]>>({})
  const touchY=useRef<number|null>(null)
  const wheelLock=useRef(false)
  const uploadUrls=useRef<Record<string,string>>({})
@@ -89,15 +93,15 @@ export default function ForYouPage(){
  },[])
 
  useEffect(()=>{
-  setLikes(readJSON(LIKES,{}));setDislikes(readJSON(DISLIKES,{}));setSaved(readJSON(SAVED,[]));setWatched(readJSON(WATCHED,{}))
+  setLikes(readJSON(LIKES,{}));setDislikes(readJSON(DISLIKES,{}));setSaved(readJSON(SAVED,[]));setWatched(readJSON(WATCHED,{}));setComments(readJSON(COMMENTS,{}))
   void refreshFeed()
-  const onStorage=(e:StorageEvent)=>{if(!e.key||[KEY].includes(e.key))void refreshFeed();if(e.key===LIKES)setLikes(readJSON(LIKES,{}));if(e.key===DISLIKES)setDislikes(readJSON(DISLIKES,{}));if(e.key===SAVED)setSaved(readJSON(SAVED,[]));if(e.key===WATCHED)setWatched(readJSON(WATCHED,{}))}
+  const onStorage=(e:StorageEvent)=>{if(!e.key||[KEY].includes(e.key))void refreshFeed();if(e.key===LIKES)setLikes(readJSON(LIKES,{}));if(e.key===DISLIKES)setDislikes(readJSON(DISLIKES,{}));if(e.key===SAVED)setSaved(readJSON(SAVED,[]));if(e.key===WATCHED)setWatched(readJSON(WATCHED,{}));if(e.key===COMMENTS)setComments(readJSON(COMMENTS,{}))}
   window.addEventListener('storage',onStorage)
   const poll=window.setInterval(()=>void refreshFeed(),5000)
   return()=>{window.removeEventListener('storage',onStorage);window.clearInterval(poll);Object.values(uploadUrls.current).forEach(URL.revokeObjectURL);uploadUrls.current={}}
  },[refreshFeed])
 
- const go=useCallback((delta:number)=>{setMore(false);if(current){const next={...watched,[current.id]:(watched[current.id]||0)+1};setWatched(next);try{localStorage.setItem(WATCHED,JSON.stringify(next))}catch{}}setIndex(i=>Math.max(0,Math.min(items.length-1,i+delta)))},[items.length,current,watched])
+ const go=useCallback((delta:number)=>{setMore(false);setCommentsOpen(false);if(current){const next={...watched,[current.id]:(watched[current.id]||0)+1};setWatched(next);try{localStorage.setItem(WATCHED,JSON.stringify(next))}catch{}}setIndex(i=>Math.max(0,Math.min(items.length-1,i+delta)))},[items.length,current,watched])
  useEffect(()=>{const onKey=(e:KeyboardEvent)=>{if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();go(1)}if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();go(-1)}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[go])
  useEffect(()=>{if(index>=items.length)setIndex(Math.max(0,items.length-1))},[index,items.length])
 
@@ -115,6 +119,7 @@ export default function ForYouPage(){
  const toggleLike=()=>{if(!current)return;const next={...likes,[current.id]:!likes[current.id]};if(next[current.id]&&dislikes[current.id]){const d={...dislikes,[current.id]:false};setDislikes(d);localStorage.setItem(DISLIKES,JSON.stringify(d))}setLikes(next);localStorage.setItem(LIKES,JSON.stringify(next))}
  const toggleDislike=()=>{if(!current)return;const next={...dislikes,[current.id]:!dislikes[current.id]};if(next[current.id]&&likes[current.id]){const l={...likes,[current.id]:false};setLikes(l);localStorage.setItem(LIKES,JSON.stringify(l))}setDislikes(next);localStorage.setItem(DISLIKES,JSON.stringify(next))}
  const toggleSave=()=>{if(!current)return;const next=saved.includes(current.id)?saved.filter(x=>x!==current.id):[...saved,current.id];setSaved(next);localStorage.setItem(SAVED,JSON.stringify(next))}
+ const addComment=(e:React.FormEvent<HTMLFormElement>)=>{e.preventDefault();if(!current)return;const text=commentDraft.trim();if(!text)return;const next={...comments,[current.id]:[{id:String(Date.now()),text},...(comments[current.id]||[])]};setComments(next);localStorage.setItem(COMMENTS,JSON.stringify(next));setCommentDraft('')}
  const share=async()=>{if(!current)return;const url=current.sourceUrl||window.location.href;try{if(navigator.share)await navigator.share({title:current.title,text:current.description,url});else await navigator.clipboard.writeText(url)}catch{}}
  const onTouchStart=(e:TouchEvent)=>{touchY.current=e.touches[0].clientY}
  const onTouchEnd=(e:TouchEvent)=>{if(touchY.current===null)return;const diff=touchY.current-e.changedTouches[0].clientY;if(Math.abs(diff)>45)go(diff>0?1:-1);touchY.current=null}
@@ -133,10 +138,16 @@ export default function ForYouPage(){
    <aside className="sf-foryou-actions" aria-label="Video actions">
     <button onClick={toggleLike} className={likes[current.id]?'active':''} aria-label="Like"><svg viewBox="0 0 24 24"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c1.5 0 2.5 1.2 2.2 2.7L13 10h5.8a2 2 0 0 1 2 2.4l-1.5 7A2 2 0 0 1 17.3 21H7"/></svg><span>Like</span></button>
     <button onClick={toggleDislike} className={dislikes[current.id]?'active':''} aria-label="Dislike"><svg viewBox="0 0 24 24"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8c1.5 0 2.5-1.2 2.2-2.7L13 14h5.8a2 2 0 0 0 2-2.4l-1.5-7A2 2 0 0 0 17.3 3H7"/></svg><span>Dislike</span></button>
-    <button onClick={share} aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg><span>Share</span></button>
+    <button onClick={()=>{setCommentsOpen(v=>!v);setMore(false)}} className={commentsOpen?'active':''} aria-label="Comments" aria-expanded={commentsOpen}><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/></svg><span>Comments</span></button>
     <button onClick={toggleSave} className={saved.includes(current.id)?'active':''} aria-label="Save"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg><span>{saved.includes(current.id)?'Saved':'Save'}</span></button>
     <button onClick={()=>setMore(v=>!v)} aria-label="More" aria-expanded={more} aria-controls="sf-foryou-more-menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg><span>More</span></button>
    </aside>
+   {commentsOpen&&<section className="sf-foryou-comments-panel" aria-label="Comments">
+    <header><strong>Comments ({(comments[current.id]||[]).length})</strong><button type="button" onClick={()=>setCommentsOpen(false)} aria-label="Close comments">×</button></header>
+    <form onSubmit={addComment}><textarea value={commentDraft} onChange={e=>setCommentDraft(e.target.value)} placeholder="Add a comment..." maxLength={500} rows={2}/><button type="submit" disabled={!commentDraft.trim()}>Post</button></form>
+    <div className="sf-foryou-comments-list">{(comments[current.id]||[]).length?(comments[current.id]||[]).map(comment=><article key={comment.id}><strong>You</strong><p>{comment.text}</p></article>):<p className="sf-foryou-no-comments">No comments yet. Be the first to comment.</p>}</div>
+    <small>Comments are currently saved on this device only.</small>
+   </section>}
    {more&&<>
     <button className="sf-foryou-more-backdrop" aria-label="Close video information" onClick={()=>setMore(false)}/>
     <div id="sf-foryou-more-menu" className="sf-foryou-more" role="dialog" aria-label="Video information" onClick={e=>e.stopPropagation()}>
