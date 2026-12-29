@@ -24,6 +24,18 @@ const DEFAULT_PEERTUBE_INSTANCE = 'https://peertube.tv'
 const VIDEO_EXT = /\.(mp4|webm|ogv|ogg)$/i
 const VIDEO_PRIORITY = ['.mp4', '.webm', '.ogv', '.ogg']
 
+function isRestricted(value: unknown): boolean {
+  if (value === true || value === 1) return true
+  if (typeof value === 'string') return ['true', '1', 'yes', 'private', 'restricted'].includes(value.trim().toLowerCase())
+  return false
+}
+
+function hasRestrictedArchiveAccess(metadata: any): boolean {
+  const item = metadata?.metadata || {}
+  const restricted = item['access-restricted-item'] ?? item.access_restricted_item
+  return isRestricted(item.private) || isRestricted(item.access) || isRestricted(restricted)
+}
+
 function formatDuration(value: unknown): string {
   const seconds = Number(value)
   if (!Number.isFinite(seconds) || seconds <= 0) return 'Archive video'
@@ -66,10 +78,14 @@ async function searchArchive(query: string): Promise<Result[]> {
       const metaResponse = await fetch(`https://archive.org/metadata/${encodeURIComponent(identifier)}`, { next: { revalidate: 900 } })
       if (!metaResponse.ok) return null
       const metadata = await metaResponse.json()
+      if (hasRestrictedArchiveAccess(metadata)) return null
       const files = Array.isArray(metadata?.files) ? metadata.files : []
       const playableFiles = files.filter((item: any) => {
         const name = cleanText(item?.name)
-        return VIDEO_EXT.test(name) && item?.private !== true && Number(item?.size || 0) > 0
+        return VIDEO_EXT.test(name)
+          && !isRestricted(item?.private)
+          && !isRestricted(item?.access)
+          && Number(item?.size || 0) > 0
       })
       const file = playableFiles.sort((a: any, b: any) => {
         const aExt = VIDEO_PRIORITY.findIndex(ext => cleanText(a?.name).toLowerCase().endsWith(ext))
@@ -89,7 +105,7 @@ async function searchArchive(query: string): Promise<Result[]> {
         views: 'Internet Archive',
         createdAt: doc.year ? `${doc.year}-01-01T00:00:00.000Z` : undefined,
         description: cleanText(doc.description, 'Publicly listed Internet Archive video. Check the item page for rights and reuse terms.'),
-        poster: '',
+        poster: `https://archive.org/services/img/${encodeURIComponent(identifier)}`,
         source: 'sample',
         episode: `INTERNET ARCHIVE · ${cleanText(doc.creator, 'PUBLIC COLLECTION')}`,
       }
@@ -115,6 +131,10 @@ async function searchPeerTube(query: string, instanceInput: string): Promise<Res
   return videos.map((video: any): Result | null => {
     const uuid = cleanText(video.uuid)
     if (!uuid) return null
+    // Only include explicitly public PeerTube entries when privacy metadata is present.
+    const privacyId = Number(video?.privacy?.id ?? video?.privacy)
+    if (Number.isFinite(privacyId) && privacyId > 0 && privacyId !== 1) return null
+    if (isRestricted(video?.isPrivate) || isRestricted(video?.isUnlisted)) return null
     const embedUrl = safeHttpUrl(video.embedUrl) || `${instance}/videos/embed/${encodeURIComponent(uuid)}`
     const sourceUrl = safeHttpUrl(video.url) || `${instance}/w/${encodeURIComponent(video.shortUUID || uuid)}`
     return {
