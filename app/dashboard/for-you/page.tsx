@@ -15,6 +15,7 @@ const DISLIKES='storyforge-dislikes-v1'
 const SAVED='storyforge-saved-videos-v1'
 const WATCHED='storyforge-for-you-watched-v1'
 const COMMENTS='storyforge-for-you-comments-v1'
+const FAILED='storyforge-unplayable-videos-v1'
 const DB='storyforge-discover-db'
 
 function readJSON<T>(key:string,fallback:T):T{try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback}catch{return fallback}}
@@ -83,7 +84,8 @@ export default function ForYouPage(){
   const unique=new Map<string,FeedVideo>()
   // Combine the full catalog with generated and confirmed uploads, then shuffle only when the feed changes.
   ;[...catalog,...generated,...uploads,...publicUploads].forEach(v=>{if(v.id&&!unique.has(v.id))unique.set(v.id,v)})
-  const next=[...unique.values()]
+  const failedIds=new Set(readJSON<string[]>(FAILED,[]))
+  const next=[...unique.values()].filter(video=>!failedIds.has(video.id))
   setItems(previous=>{
    const previousIds=previous.map(v=>v.id).sort().join('|')
    const nextIds=next.map(v=>v.id).sort().join('|')
@@ -100,6 +102,12 @@ export default function ForYouPage(){
   const poll=window.setInterval(()=>void refreshFeed(),5000)
   return()=>{window.removeEventListener('storage',onStorage);window.clearInterval(poll);Object.values(uploadUrls.current).forEach(URL.revokeObjectURL);uploadUrls.current={}}
  },[refreshFeed])
+
+ const markUnplayable=useCallback((videoId:string)=>{
+  const failed=readJSON<string[]>(FAILED,[])
+  if(!failed.includes(videoId)){failed.push(videoId);try{localStorage.setItem(FAILED,JSON.stringify(failed))}catch{}}
+  setItems(previous=>previous.filter(video=>video.id!==videoId))
+ },[])
 
  const go=useCallback((delta:number)=>{setMore(false);setCommentsOpen(false);if(current){const next={...watched,[current.id]:(watched[current.id]||0)+1};setWatched(next);try{localStorage.setItem(WATCHED,JSON.stringify(next))}catch{}}setIndex(i=>Math.max(0,Math.min(items.length-1,i+delta)))},[items.length,current,watched])
  useEffect(()=>{const onKey=(e:KeyboardEvent)=>{if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();go(1)}if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();go(-1)}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[go])
@@ -127,7 +135,7 @@ export default function ForYouPage(){
  return <main className="sf-foryou-page" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onWheel={onWheel}>
   {current?<section className="sf-foryou-slide" key={current.id}>
    <div className="sf-foryou-media">
-    {current.embedUrl?<iframe key={current.id} src={playerUrl(current)} title={current.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<video key={current.id} src={current.videoUrl} autoPlay playsInline controls={false} poster={current.poster||undefined}/>}
+    {current.embedUrl?<iframe key={current.id} src={playerUrl(current)} title={current.title} onError={()=>markUnplayable(current.id)} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<video key={current.id} src={current.videoUrl} autoPlay playsInline controls={false} poster={current.poster||undefined} onError={()=>markUnplayable(current.id)}/>}
    </div>
    <div className="sf-foryou-info">
     <h1>{current.title}</h1>
