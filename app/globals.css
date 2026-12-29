@@ -891,3 +891,32 @@ body:before{opacity:.055}
 .sf-foryou-comments-list article p,.sf-foryou-no-comments{margin:4px 0 0;color:#eee8dd;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 .sf-foryou-comments-panel>small{font-size:9px;color:#a99f90}
 @media(max-width:700px){.sf-foryou-comments-panel{right:62px;bottom:94px;width:min(320px,calc(100% - 76px));max-height:52dvh}}
+
+
+/* Final For You action-rail override: five visible actions; More is dots only, with no circle. */
+.sf-foryou-page .sf-foryou-actions button[aria-label="Like"],
+.sf-foryou-page .sf-foryou-actions button[aria-label="Dislike"],
+.sf-foryou-page .sf-foryou-actions button[aria-label="Comments"],
+.sf-foryou-page .sf-foryou-actions button[aria-label="Save"]{
+ display:flex!important;
+}
+.sf-foryou-page .sf-foryou-actions button[aria-label="More"]{
+ display:flex!important;
+ width:42px!important;
+ min-width:42px!important;
+ height:30px!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ outline:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+}
+.sf-foryou-page .sf-foryou-actions button[aria-label="More"] span{display:none!important}
+.sf-foryou-page .sf-foryou-actions button[aria-label="More"] svg{
+ width:25px!important;height:25px!important;
+ fill:currentColor!important;stroke:none!important;
+ filter:drop-shadow(0 1px 3px #000)!important;
+}
