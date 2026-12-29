@@ -862,3 +862,9 @@ body:before{opacity:.055}
 .sf-foryou-page .sf-foryou-actions button:nth-child(1),
 .sf-foryou-page .sf-foryou-actions button:nth-child(2),
 .sf-foryou-page .sf-foryou-actions button:nth-child(4){display:flex!important}
+
+
+/* Restore the original For You More control: vertical three-dot icon in a subtle round button. */
+.sf-foryou-page .sf-foryou-actions button:last-child{width:42px;min-width:42px;height:42px;display:grid;place-items:center;gap:0;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(0,0,0,.28);backdrop-filter:blur(8px);color:#fff}
+.sf-foryou-page .sf-foryou-actions button:last-child span{display:none}
+.sf-foryou-page .sf-foryou-actions button:last-child svg{width:24px;height:24px;fill:currentColor;stroke:none;filter:drop-shadow(0 2px 4px #000)}
