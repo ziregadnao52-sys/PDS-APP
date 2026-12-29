@@ -158,10 +158,7 @@ export default function ForYouPage(){
     {current.embedUrl?<iframe key={current.id} src={playerUrl(current)} title={current.title} onError={()=>markUnplayable(current.id)} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<video key={current.id} src={current.videoUrl} autoPlay playsInline controls={false} poster={current.poster||undefined} onLoadedMetadata={e=>{for(const track of Array.from(e.currentTarget.textTracks))track.mode="disabled"}} onError={()=>markUnplayable(current.id)}/>}
    </div>
    <div className="sf-foryou-info">
-    <h1>{current.title}</h1>
-    <div className="sf-foryou-uploader">{current.sourceName}</div>
     <span className="sf-foryou-kind">{current.kind} · {current.genre}</span>
-    <p>{current.id==='ai-the-prompter'?'A psychological sci-fi short film made with AI-generated imagery, voice and sound.':current.description}</p>
    </div>
    <aside className="sf-foryou-actions" aria-label="Video actions">
     <button onClick={toggleLike} className={likes[current.id]?'active':''} aria-label="Like"><svg viewBox="0 0 24 24"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c1.5 0 2.5 1.2 2.2 2.7L13 10h5.8a2 2 0 0 1 2 2.4l-1.5 7A2 2 0 0 1 17.3 21H7"/></svg><span>Like</span></button>
