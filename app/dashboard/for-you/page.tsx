@@ -21,7 +21,13 @@ const DB='storyforge-discover-db'
 function readJSON<T>(key:string,fallback:T):T{try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback}catch{return fallback}}
 function openDB():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('uploads'))req.result.createObjectStore('uploads',{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function getUploads():Promise<UploadRecord[]>{const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction('uploads').objectStore('uploads').getAll();req.onsuccess=()=>resolve(req.result as UploadRecord[]);req.onerror=()=>reject(req.error)})}
-function toCatalogVideo(v:CatalogVideo):FeedVideo{return{id:v.id,title:v.title,videoUrl:v.videoUrl,embedUrl:v.embedUrl,sourceUrl:v.sourceUrl,genre:v.genre,kind:v.kind,duration:v.duration,description:v.id==='ai-the-prompter'?'A psychological sci-fi short film made with AI-generated imagery, voice and sound.':v.description,poster:v.poster,sourceName:v.id==='ai-the-prompter'?'Midnight Monkeys':(v.episode||'ZSA Collection').split(' · ')[0],sourceCredit:v.id==='ai-the-prompter'?'Higgsfield AI Film Festival':(v.episode||'ZSA Collection').split(' · ').slice(1).join(' · '),aiGenerated:true,createdAt:v.createdAt}}
+function toCatalogVideo(v:CatalogVideo):FeedVideo{return{id:v.id,title:v.title,videoUrl:v.videoUrl,embedUrl:v.embedUrl,sourceUrl:v.sourceUrl,genre:v.genre,kind:v.kind,duration:v.duration,description:v.id==='ai-the-prompter'?'A psychological sci-fi short film made with AI-generated imagery, voice and sound.':v.description,poster:v.poster||fallbackPoster(v.title,v.genre),sourceName:v.id==='ai-the-prompter'?'Midnight Monkeys':(v.episode||'ZSA Collection').split(' · ')[0],sourceCredit:v.id==='ai-the-prompter'?'Higgsfield AI Film Festival':(v.episode||'ZSA Collection').split(' · ').slice(1).join(' · '),aiGenerated:true,createdAt:v.createdAt}}
+function fallbackPoster(title:string,genre:string){
+ const safe=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]||char))
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#182b46"/><stop offset=".55" stop-color="#4c3269"/><stop offset="1" stop-color="#111827"/></linearGradient><radialGradient id="r"><stop stop-color="#a78bfa" stop-opacity=".42"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></radialGradient></defs><rect width="720" height="1280" fill="url(#g)"/><circle cx="520" cy="340" r="390" fill="url(#r)"/><path d="M0 900 Q260 760 720 930 V1280 H0Z" fill="#080d18" fill-opacity=".48"/><text x="58" y="1020" fill="#c4b5fd" font-family="Arial,sans-serif" font-size="26" letter-spacing="7">ZSA STUDIO · ${safe(genre.toUpperCase())}</text><text x="58" y="1100" fill="white" font-family="Arial,sans-serif" font-size="52" font-weight="700">${safe(title.slice(0,25))}</text><text x="58" y="1165" fill="#d1d5db" font-family="Arial,sans-serif" font-size="25">VIDEO PREVIEW</text></svg>'
+ return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg)
+}
+
 function playerUrl(v:FeedVideo){if(!v.embedUrl)return '';try{const u=new URL(v.embedUrl);u.searchParams.set('autoplay','1');u.searchParams.set('mute','0');u.searchParams.set('controls','0');u.searchParams.set('playsinline','1');u.searchParams.set('rel','0');u.searchParams.set('modestbranding','1');u.searchParams.set('iv_load_policy','3');return u.toString()}catch{return v.embedUrl}}
 
 // Randomize the feed once per session, without repeating a video until the shuffled list is exhausted.
@@ -66,19 +72,19 @@ export default function ForYouPage(){
  const current=items[index]
 
  const refreshFeed=useCallback(async()=>{
-  const generated=readJSON<any[]>(KEY,[]).filter(v=>v?.videoUrl).map(v=>({id:String(v.id),title:v.title||'Untitled AI Story',videoUrl:v.videoUrl,genre:v.genre||'Original',kind:'AI Story',duration:v.duration?String(v.duration)+'s':'AI video',description:'An original video from your ZSA studio.',poster:'',sourceName:'ZSA Creator',sourceCredit:'Original ZSA creation',aiGenerated:true,createdAt:v.createdAt} as FeedVideo))
+  const generated=readJSON<any[]>(KEY,[]).filter(v=>v?.videoUrl).map(v=>({id:String(v.id),title:v.title||'Untitled AI Story',videoUrl:v.videoUrl,genre:v.genre||'Original',kind:'AI Story',duration:v.duration?String(v.duration)+'s':'AI video',description:'An original video from your ZSA studio.',poster:fallbackPoster(v.title||'Untitled AI Story',v.genre||'Original'),sourceName:'ZSA Creator',sourceCredit:'Original ZSA creation',aiGenerated:true,createdAt:v.createdAt} as FeedVideo))
   let uploads:FeedVideo[]=[]
   try{
    const rows=await getUploads()
    const valid=rows.filter(v=>v.aiConfirmed===true&&v.blob instanceof Blob)
    const liveIds=new Set(valid.map(v=>v.id))
    Object.entries(uploadUrls.current).forEach(([id,url])=>{if(!liveIds.has(id)){URL.revokeObjectURL(url);delete uploadUrls.current[id]}})
-   uploads=valid.map(v=>{if(!uploadUrls.current[v.id])uploadUrls.current[v.id]=URL.createObjectURL(v.blob);return{id:v.id,title:v.title||'Uploaded video',videoUrl:uploadUrls.current[v.id],genre:v.genre||'Original',kind:v.kind||'Short Drama',duration:v.duration||'Uploaded',description:v.description||'User-uploaded video.',poster:'',sourceName:'ZSA Upload',sourceCredit:'Uploaded to ZSA',aiGenerated:true,createdAt:v.createdAt}})
+   uploads=valid.map(v=>{if(!uploadUrls.current[v.id])uploadUrls.current[v.id]=URL.createObjectURL(v.blob);return{id:v.id,title:v.title||'Uploaded video',videoUrl:uploadUrls.current[v.id],genre:v.genre||'Original',kind:v.kind||'Short Drama',duration:v.duration||'Uploaded',description:v.description||'User-uploaded video.',poster:fallbackPoster(v.title||'Uploaded video',v.genre||'Original'),sourceName:'ZSA Upload',sourceCredit:'Uploaded to ZSA',aiGenerated:true,createdAt:v.createdAt}})
   }catch{}
   let publicUploads:FeedVideo[]=[]
   try{
    const rows=await fetchPublicVideos()
-   publicUploads=rows.map(v=>({id:v.id,title:v.title,videoUrl:v.video_url,genre:v.genre||'Original',kind:v.kind,duration:'Uploaded video',description:v.description||'Public video shared by a ZSA creator.',poster:'',sourceName:v.uploader_name,sourceCredit:'Community upload',aiGenerated:false,createdAt:v.created_at}))
+   publicUploads=rows.map(v=>({id:v.id,title:v.title,videoUrl:v.video_url,genre:v.genre||'Original',kind:v.kind,duration:'Uploaded video',description:v.description||'Public video shared by a ZSA creator.',poster:fallbackPoster(v.title||'Community video',v.genre||'Original'),sourceName:v.uploader_name,sourceCredit:'Community upload',aiGenerated:false,createdAt:v.created_at}))
   }catch{}
   const catalog=forYouCatalog.map(toCatalogVideo)
   const unique=new Map<string,FeedVideo>()
