@@ -239,8 +239,8 @@ export default function DiscoverPage(){
   setLoading(false)
  }
  useEffect(()=>{
-  const term=query.trim()
-  if(term.length<2){setProviderResults([]);setProviderStatus({archive:'idle',peertube:'idle'});return}
+  // Load public provider videos on first visit; use the entered title when searching.
+  const term=query.trim()||'animation'
   let active=true
   const controller=new AbortController()
   const timer=window.setTimeout(async()=>{
@@ -253,7 +253,7 @@ export default function DiscoverPage(){
     const payload=await response.json()
     if(active&&Array.isArray(payload.results)){
      setProviderStatus(payload.providers||{archive:'unknown',peertube:'unknown'})
-     const mapped=payload.results.map((v:any)=>({...v,source:'sample' as const,views:v.views||'Public provider'} as VideoItem))
+     const mapped=payload.results.map((v:any)=>({...v,source:'sample' as const,views:v.views||'Public provider'} as VideoItem)).filter((v:VideoItem)=>!!v.id&&(!!v.videoUrl||!!v.embedUrl))
      setProviderResults(mapped)
     }
    }catch(error){if(active&&!controller.signal.aborted){setProviderResults([]);setProviderStatus({archive:'unavailable',peertube:'unavailable'})}}
