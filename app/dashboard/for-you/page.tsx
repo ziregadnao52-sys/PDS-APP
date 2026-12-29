@@ -86,10 +86,24 @@ export default function ForYouPage(){
    const rows=await fetchPublicVideos()
    publicUploads=rows.map(v=>({id:v.id,title:v.title,videoUrl:v.video_url,genre:v.genre||'Original',kind:v.kind,duration:'Uploaded video',description:v.description||'Public video shared by a ZSA creator.',poster:fallbackPoster(v.title||'Community video',v.genre||'Original'),sourceName:v.uploader_name,sourceCredit:'Community upload',aiGenerated:false,createdAt:v.created_at}))
   }catch{}
+  let providerVideos:FeedVideo[]=[]
+  try{
+   const response=await fetch('/api/catalog/search?q=animation',{cache:'no-store'})
+   if(response.ok){
+    const payload=await response.json()
+    providerVideos=(Array.isArray(payload.results)?payload.results:[]).map((v:any)=>({
+     id:String(v.id),title:String(v.title||'Public video'),videoUrl:String(v.videoUrl||''),embedUrl:v.embedUrl||undefined,sourceUrl:v.sourceUrl||undefined,
+     genre:String(v.genre||'Public video'),kind:String(v.kind||'Movie'),duration:String(v.duration||'Video'),description:String(v.description||'Public video from an external provider.'),
+     poster:String(v.poster||fallbackPoster(String(v.title||'Public video'),String(v.genre||'Public video'))),
+     sourceName:String(v.episode||'Public provider').split(' · ')[0],sourceCredit:String(v.episode||'Public provider').split(' · ').slice(1).join(' · ')||'Public provider',
+     aiGenerated:false,createdAt:v.createdAt||undefined
+    } as FeedVideo)).filter((v:FeedVideo)=>v.id&&(v.videoUrl||v.embedUrl))
+   }
+  }catch{}
   const catalog=forYouCatalog.map(toCatalogVideo)
   const unique=new Map<string,FeedVideo>()
   // Combine the full catalog with generated and confirmed uploads, then shuffle only when the feed changes.
-  ;[...catalog,...generated,...uploads,...publicUploads].forEach(v=>{if(v.id&&!unique.has(v.id))unique.set(v.id,v)})
+  ;[...providerVideos,...catalog,...generated,...uploads,...publicUploads].forEach(v=>{if(v.id&&!unique.has(v.id))unique.set(v.id,v)})
   const failedIds=new Set(readJSON<string[]>(FAILED,[]))
   const next=[...unique.values()].filter(video=>!failedIds.has(video.id))
   setItems(previous=>{
