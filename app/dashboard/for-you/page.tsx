@@ -158,9 +158,6 @@ export default function ForYouPage(){
     {current.embedUrl?<iframe key={current.id} src={playerUrl(current)} title={current.title} onError={()=>markUnplayable(current.id)} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>:<video key={current.id} src={current.videoUrl} autoPlay playsInline controls={false} poster={current.poster||undefined} onLoadedMetadata={e=>{for(const track of Array.from(e.currentTarget.textTracks))track.mode="disabled"}} onError={()=>markUnplayable(current.id)}/>}
     <div className="sf-foryou-gesture-layer" aria-label="Swipe or scroll to change videos" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onWheel={onWheel}/>
    </div>
-   <div className="sf-foryou-info">
-    <span className="sf-foryou-kind">{current.kind} · {current.genre}</span>
-   </div>
    <aside className="sf-foryou-actions" aria-label="Video actions">
     <button onClick={toggleLike} className={likes[current.id]?'active':''} aria-label="Like"><svg viewBox="0 0 24 24"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c1.5 0 2.5 1.2 2.2 2.7L13 10h5.8a2 2 0 0 1 2 2.4l-1.5 7A2 2 0 0 1 17.3 21H7"/></svg><span>Like</span></button>
     <button onClick={toggleDislike} className={dislikes[current.id]?'active':''} aria-label="Dislike"><svg viewBox="0 0 24 24"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8c1.5 0 2.5-1.2 2.2-2.7L13 14h5.8a2 2 0 0 0 2-2.4l-1.5-7A2 2 0 0 0 17.3 3H7"/></svg><span>Dislike</span></button>
